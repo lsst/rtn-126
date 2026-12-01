@@ -1,39 +1,152 @@
 \section{Introduction}
 
-\section{The Data Preview 2 dataset}
+[NOTE TO AGENT: DONT DO ANYTHING HERE]
+
+\section{The Data Preview 2 dataset}\label{sec:dataset}
+
+\new{Data Preview~2 (DP2) is the second data preview of the Vera C. Rubin
+Observatory and the first one based entirely on data from the LSST Science
+Camera (LSSTCam) on the Simonyi Survey Telescope; a full description of the
+release is given in \REF\ (RTN-115). LSSTCam is a 3.2-gigapixel mosaic camera
+with a 9.6~deg$^2$ field of view. Its focal plane holds 189 science CCDs of
+$4{\rm k}\times4{\rm k}$ pixels, with E2V sensors in the central rafts and ITL
+sensors in the outer rafts, together with eight wavefront and eight guider
+sensors in the four corner rafts. DP2 reprocesses the science-grade exposures
+taken during the on-sky commissioning campaign, which ran from 2025-04-16 to
+2025-09-21, together with exposures taken during early operations up to the DP2
+cutoff date of 2026-01-06. Its footprint comprises the Science Validation (SV)
+wide-area survey, five Deep Drilling Fields (DDFs: COSMOS, ELAIS-S1, XMM-LSS,
+ECDFS, and EDFS), and several small targeted fields, all observed in up to six
+bands, $ugrizy$ \REF. Unlike the future LSST, the DP2 cadence is
+opportunistic, so the number of visits varies strongly from field to field and
+from band to band. DP2 was also taken while the Active Optics System (AOS) was
+still being commissioned; as discussed in
+Section~\ref{sec:psf_height}, this has a direct
+impact on the PSF.}
+
+\new{DP2 was produced by the Data Release Processing (DRP) of the LSST Science
+Pipelines at the US Data Facility (USDF) at SLAC, in four stages \REF. Stage~1
+performs the single-visit processing (instrument signature removal, source
+detection, calibration, and a first PSF model). Stage~2 performs the global
+astrometric and photometric calibration and re-estimates the PSF on a
+selected set of stars. Stage~3 builds the coadds and measures objects on them,
+and Stage~4 performs the difference-image analysis. This paper uses the
+outputs of Stages~2 and~3 of the DP2 processing campaign, read from the
+\texttt{dp2\_prep} Butler repository: the single-visit products come from the
+\texttt{LSSTCam/runs/DRP/DP2/v30\_0\_0/DM-53881/stage2} collection, and the
+coadd products from the \texttt{LSSTCam/runs/DRP/DP2/v30\_0\_6\_rc1/DM-53881/stage3}
+collection. [TODO: the public DP2 release was processed with version v30.0.8
+of the Science Pipelines according to RTN-115; confirm whether the versions
+used here differ from the released data in any way that matters for the PSF.]}
+
+\new{Our main data product is the per-visit catalog of PSF stars produced in
+Stage~2 (\texttt{refit\_psf\_star}). For every PSF candidate star it contains
+the second moments of the star and of the PSF model evaluated at the star
+position, both measured with the HSM adaptive-moment algorithm \REF, along with
+the star position in pixel and sky coordinates, the detector number, its flux
+and flux uncertainty, and the flags that define its role in the PSF fit. Most
+candidates are used to train the PSF model (\texttt{calib\_psf\_used}), while a
+random subset is held out (\texttt{calib\_psf\_reserved}) and is not used in the
+fit, so that it can be used to validate the model. From the moments
+$I_{xx}$, $I_{yy}$, and $I_{xy}$ we form $T = I_{xx}+I_{yy}$,
+$e_1 = (I_{xx}-I_{yy})/T$, and $e_2 = 2I_{xy}/T$ (Section~\ref{sec:moments}),
+for both the stars and the PSF model. The catalogs used here cover 29\,680
+visits taken between 2025-04-24 and 2026-01-06, over 130 distinct nights; the
+number of visits per band is given in Table~\ref{tab:dataset_visits}. [TODO:
+RTN-115 quotes 29\,756 science-grade exposures; the 76-visit difference
+presumably comes from visits that failed or were rejected before Stage~2.]
+Over the 5\,218\,062 visit--detector pairs that have PSF stars, the catalogs
+hold $2.05\times10^{9}$ PSF candidates, of which $9.38\times10^{8}$ (46\%) are
+used to train the PSF model and $2.05\times10^{8}$ (10\%) are reserved
+(Table~\ref{tab:dataset_visits}). [TODO: the remaining 44\% of candidates are
+neither used nor reserved; presumably they were rejected during the PSF fit
+(outliers or failed measurements); please confirm.]}
+
+\begin{deluxetable}{lccccc}
+\tablecaption{\small \new{Number of DP2 visits with a single-visit PSF star
+catalog (\texttt{refit\_psf\_star}), number of these visits that contribute
+at least one detector to the deep coadds, and number of PSF candidate, training
+(\texttt{calib\_psf\_used}), and reserved (\texttt{calib\_psf\_reserved})
+stars, in millions, per band.}\label{tab:dataset_visits}}
+\tablehead{\colhead{Band} & \colhead{Visits} & \colhead{Visits in coadds} & \colhead{Candidates} & \colhead{Training} & \colhead{Reserved}}
+\startdata
+$u$ & 2\,056 & 1\,299 & 83.2 & 51.1 & 8.3 \\
+$g$ & 4\,283 & 2\,601 & 290.1 & 131.5 & 29.0 \\
+$r$ & 5\,080 & 3\,429 & 347.0 & 144.7 & 34.7 \\
+$i$ & 8\,051 & 4\,266 & 556.4 & 260.8 & 55.6 \\
+$z$ & 5\,872 & 3\,094 & 429.5 & 200.4 & 43.0 \\
+$y$ & 4\,338 & 2\,112 & 343.8 & 149.7 & 34.4 \\
+\hline
+Total & 29\,680 & 16\,801 & 2\,050.1 & 938.1 & 205.0 \\
+\enddata
+\end{deluxetable}
+
+\new{At the coadd level, we use the per-tract Object tables
+(\texttt{object\_all}) built on the cell-based \texttt{lsst\_cells\_v2} sky map,
+which cover 2\,176 tracts. For each band they give the second moments of each
+object and of the coadd PSF at its position, as well as a flag that marks the
+stars used for the single-visit PSF models (\texttt{<band>\_calib\_psf\_used})
+and a flag for objects whose PSF center falls on pixels where the cell PSF is
+not exact (\texttt{<band>\_pixelFlags\_inexact\_psfCenter},
+Section~\ref{sec:coadd_psf}). To compare single-visit and coadd
+results on the same data, we also use the coadd input summary
+(\texttt{deep\_coadd\_input\_summary}), which lists the visit--detector pairs
+that enter the deep coadds: 2\,494\,885 pairs from 16\,801 visits
+(Table~\ref{tab:dataset_visits}). Finally, to study the link between the PSF
+and the flatness of the focal plane, we use the height map of the LSSTCam
+focal plane measured in the laboratory at SLAC with the camera cold, before it
+was shipped to Chile \REF. This map gives the measured and modeled height of
+every sensor surface on a grid of points in the camera coordinate system.
+[TODO: confirm the date and conditions of the metrology run; the FITS header
+points to a cold BOT measurement from August 2020.]}
 
 \section{Describe the PSF model used on single visit}
+\label{sec:piff_single_visit}
 
 At the single-visit level, the PSF is modeled on a per-CCD basis: each CCD image
 has its own PSF model, and no information is shared across the full focal plane.
-The modeling proceeds in two passes. In a first pass, PSFEx \REF is used as a
-fast but less accurate PSF estimator. In a second pass, Piff \REF produces the
-final single-visit PSF. The model is a \texttt{PixelGrid} profile interpolated
-across each CCD with a \texttt{BasisPolynomial} interpolant. We summarize the
-relevant formalism below, following the description in \REF.
+The modeling proceeds in two passes. In a first pass, \new{carried out during the
+initial single-frame processing,} PSFEx \new{\citep{2011ASPC..442..435B}} is used as a
+fast but less accurate PSF estimator. In a second pass, Piff \new{\citep{2021ascl.soft02024J}}
+produces the final single-visit PSF\new{, using a selection of isolated stars
+described in Section~\ref{sec:piff_stars}}. The model is a \texttt{PixelGrid} profile
+interpolated across each CCD with a \texttt{BasisPolynomial} interpolant. We
+summarize the relevant formalism below, following the description in
+\new{\citet{2021MNRAS.501.1282J}, and give the DP2 configuration in
+Table~\ref{tab:piff_config}}.
 
 The formalism is agnostic to the coordinate system in which the PSF model is
-built. In the DES Year~3 analysis \REF, the model was built in sky
+built. In the DES Year~3 analysis \new{\citep{2021MNRAS.501.1282J}}, the model was built in sky
 (tangent-plane) coordinates so that detector distortions such as tree rings are
 absorbed into the world coordinate system (WCS). For DP2 we instead work
 directly in pixel coordinates $(x,y)$: the tree rings of LSSTCam are smaller,
 and their inclusion in the WCS was not yet available at the time of DP2.
+\new{In practice, Piff is given a WCS that is a constant pixel scale, so the PSF
+is modeled in the detector pixel frame without any distortion correction, and the
+star positions used by the interpolant are the pixel coordinates $(x,y)$ on the CCD.}
+
+\subsection{\new{The \texttt{PixelGrid} model}}
 
 The \texttt{PixelGrid} model describes the PSF surface brightness $I(x,y)$ as a
 square grid of $N_{\rm pix}$ free values $p_k$, located at grid nodes
 $(x_k,y_k)$ with fixed spacing $\Delta$ and interpolated between nodes by a
 separable kernel $K$,
 
+\new{
 \begin{equation}
-    I(x,y) = \sum_{k=1}^{N_{\rm pix}} p_k\,
+    I(x,y) = \frac{1}{\Delta^{2}} \sum_{k=1}^{N_{\rm pix}} p_k\,
              K\!\left(\frac{x-x_k}{\Delta}\right)
              K\!\left(\frac{y-y_k}{\Delta}\right),
     \label{eq:pixelgrid}
 \end{equation}
+}
 
 with $I$ taken to be zero outside the grid. The grid values $p_k$ are the free
 parameters of the model, collected in the vector $\mathbf{p}$, and are
-normalized so that the model has unit total flux. The kernel is a Lanczos kernel
+normalized \new{to $\sum_k p_k = 1$,} so that the model has unit total flux. \new{The
+grid is centered on the star: $(x_k,y_k)$ are offsets from the stellar center.
+For DP2 the grid has $N_{\rm pix} = 25\times25$ nodes with a spacing $\Delta$ of
+one detector pixel, i.e., the model is not oversampled.} The kernel is a Lanczos kernel
 of order $n$,
 
 \begin{equation}
@@ -48,7 +161,16 @@ of order $n$,
 \end{equation}
 
 which has compact support, $K(t)=0$ for $|t|\geq n$, so that each position
-receives contributions from only the $2n\times 2n$ nearest nodes.
+receives contributions from only the $2n\times 2n$ nearest nodes. \new{DP2 uses
+$n=11$. The GalSim \REF\ implementation used by Piff also divides $L_n$ by a
+small correction factor, so that interpolating a constant grid returns a
+constant (the ``\texttt{conserve\_dc}'' option); Equation~\eqref{eq:lanczos}
+gives the uncorrected kernel.}
+
+\new{The model is drawn on the image by evaluating Equation~\eqref{eq:pixelgrid}
+at the pixel centers, without any further convolution by the pixel response.
+The \texttt{PixelGrid} values therefore describe the effective PSF, i.e., the
+PSF already convolved with the pixel, as sampled by the detector.}
 
 Because Equation~\eqref{eq:pixelgrid} is linear in the grid values, the model
 image of a star is a linear function of $\mathbf{p}$. For a star $i$ of flux
@@ -60,11 +182,14 @@ $f_i$ centered at $(x_i,y_i)$, the predicted counts in data pixel $\alpha$ are
 \end{equation}
 
 where $\Phi_{i\alpha k}$ is the response in pixel $\alpha$ to a unit value at
-node $k$ --- the single-node kernel of Equation~\eqref{eq:pixelgrid} evaluated
-at the position of pixel $\alpha$, rescaled by the ratio of the data-pixel area
-to the model-grid pixel area. Because $K$ has compact support,
-$\Phi_{i\alpha k}$ is sparse in $k$. The grid values are obtained by minimizing
-the weighted residual
+node $k$\new{: the product of the two kernel factors of
+Equation~\eqref{eq:pixelgrid}, evaluated at the center of pixel $\alpha$
+relative to $(x_i,y_i)$, and multiplied by the ratio of the data-pixel area to
+the model-grid pixel area (this ratio replaces the $1/\Delta^2$ factor and
+equals one for DP2).} Because $K$ has compact support,
+$\Phi_{i\alpha k}$ is sparse in $k$. \new{Only the pixels that fall within the
+footprint of the grid and have a nonzero weight enter the fit.} The grid values
+are obtained by minimizing the weighted residual
 
 \begin{equation}
     \chi_i^2(\mathbf{p}) = \sum_\alpha w_{i\alpha}
@@ -73,7 +198,16 @@ the weighted residual
 \end{equation}
 
 where $d_{i\alpha}$ are the observed (background-subtracted) counts and
-$w_{i\alpha}$ is the inverse variance of pixel $\alpha$. Defining the weighted
+$w_{i\alpha}$ is the \new{pixel weight. In the LSST implementation, $w_{i\alpha}$
+is not the full inverse variance of the pixel: it is the inverse of the
+background (signal-free) variance of the stamp, obtained by fitting a straight line
+to the variance plane as a function of the pixel signal and taking its value at
+zero signal. It is therefore the same for all the unmasked pixels of a stamp,
+and it is set to zero for pixels flagged as bad, saturated, interpolated,
+affected by cosmic rays, suspect, or without data. In addition, the weights of
+bright stars are scaled down so that their signal-to-noise ratio does not exceed
+200, which acts as an error floor and prevents the brightest stars from
+dominating the fit.} Defining the weighted
 design matrix and residual vector,
 
 \begin{equation}
@@ -84,8 +218,13 @@ design matrix and residual vector,
     \label{eq:design_star}
 \end{equation}
 
-the update to the grid values is the least-squares solution of
-$\mathbf{A}_i\,\delta\mathbf{p}_i = \mathbf{b}_i$,
+\new{the dependence of $\chi_i^2$ on a small change $\delta\mathbf{p}$ of the
+grid values is exactly quadratic,
+$\chi_i^2(\mathbf{p}+\delta\mathbf{p}) = \chi_i^2(\mathbf{p})
+- 2\,\mathbf{b}_i^{\mathsf T}\mathbf{A}_i\,\delta\mathbf{p}
++ \delta\mathbf{p}^{\mathsf T}\mathbf{A}_i^{\mathsf T}\mathbf{A}_i\,\delta\mathbf{p}$.
+If star $i$ were fit on its own, the update to its grid values would be} the
+least-squares solution of $\mathbf{A}_i\,\delta\mathbf{p}_i = \mathbf{b}_i$,
 
 \begin{equation}
     \delta\hat{\mathbf{p}}_i =
@@ -97,10 +236,12 @@ $\mathbf{A}_i\,\delta\mathbf{p}_i = \mathbf{b}_i$,
     \label{eq:lsq_star}
 \end{equation}
 
-The fit is iterated a few times because the flux $f_i$ and the current model
-enter the residual. Unlike the DES Year~3 analysis, which fits the stellar
-centroid, for DP2 we hold the star positions $(x_i,y_i)$ fixed at their input
-values and do not fit the centroid.
+\new{With the \texttt{BasisPolynomial} interpolant used for DP2, however, this
+per-star solution is never computed: as described below, each star contributes
+only through $\mathbf{A}_i$ and $\mathbf{b}_i$, and the grid values of all stars
+are solved for jointly.}
+
+\subsection{\new{Spatial interpolation with \texttt{BasisPolynomial}}}
 
 The grid values vary across the CCD, so we need a smooth model $\mathbf{p}(x,y)$
 that can be evaluated at any location. With the \texttt{BasisPolynomial}
@@ -114,7 +255,10 @@ interpolant, each grid value is expanded on a polynomial basis of the position,
 where $\{\phi_m\}$ are the monomials $x^a y^b$ with total order $a+b\leq\ell$
 ($\ell$ the interpolation order, so that $N_{\rm b}=(\ell+1)(\ell+2)/2$), and the
 coefficient matrix $Q$, of size $N_{\rm pix}\times N_{\rm b}$, is shared by all
-stars on the CCD.
+stars on the CCD. \new{For DP2, $\ell=4$ ($N_{\rm b}=15$) in the $g$, $r$, $i$,
+$z$, and $y$ bands, and $\ell=2$ ($N_{\rm b}=6$) in the $u$ band, where fewer
+stars are available. The monomials are evaluated on the raw pixel coordinates
+of the stars on the CCD.}
 
 The key point --- and the main difference from a naive two-step approach --- is
 that $Q$ is solved for directly, rather than first fitting an independent grid
@@ -130,7 +274,8 @@ quadratic (Gauss--Newton) form of its $\chi_i^2$,
     \label{eq:alpha_beta}
 \end{equation}
 
-that is, the per-star Hessian and gradient with respect to $\mathbf{p}$. Writing
+that is, the per-star Hessian and \new{(minus one half of the)} gradient \new{of
+$\chi_i^2$} with respect to $\mathbf{p}$. Writing
 $\mathbf{K}_i = \left(\phi_1(x_i,y_i),\dots,\phi_{N_{\rm b}}(x_i,y_i)\right)$ for
 the basis evaluated at star $i$, the interpolation relation
 $\delta p_{i,a} = \sum_m \delta Q_{am}\, K_{i,m}$ turns the sum of the per-star
@@ -146,16 +291,103 @@ forms into a single linear system for the coefficients,
 or, in compact form,
 $\left(\sum_i \boldsymbol{\alpha}_i \otimes \mathbf{K}_i\mathbf{K}_i^{\mathsf T}\right)
 \mathrm{vec}(\delta Q) = \sum_i \mathrm{vec}\!\left(\boldsymbol{\beta}_i
-\mathbf{K}_i^{\mathsf T}\right)$. This system has dimension
-$N_{\rm pix}\,N_{\rm b}$, and building its left-hand side (accumulated over all
+\mathbf{K}_i^{\mathsf T}\right)$\new{, where $\mathrm{vec}$ stacks the rows of a
+matrix into a single vector}. This system has dimension
+$N_{\rm pix}\,N_{\rm b}$ \new{(9375 for $\ell=4$ and 3750 for $\ell=2$)}, and
+building its left-hand side (accumulated over all
 stars) and factorizing it is one of the most expensive steps of the PSF
 measurement --- and was one of the slowest stages of the DM pipeline. For DP2 it
 is performed by a dedicated C++ (Eigen) solver, which is substantially faster
-than the original Python/\texttt{scipy} implementation. A color term can also be
-added to the basis $\{\phi_m\}$ to capture the chromatic dependence of the PSF
-(see Section~\ref{sec:chromaticity}).
+than the original Python/\texttt{scipy} implementation. \new{The system is solved
+by a Cholesky decomposition, with a fallback to $LDL^{\mathsf T}$ and then to a
+fully pivoted QR decomposition if the matrix is not positive definite.} A color
+term can also be added to the basis $\{\phi_m\}$ to capture the chromatic
+dependence of the PSF (see Section~\ref{sec:chromaticity})\new{; it was not used
+for the DP2 single-visit PSF [TODO: \texttt{useColor=False} is the task default and is not
+overridden in the v30.0.0 LSSTCam configuration; confirm against the run provenance]}.
 
-\section{Describe how PSF are made for coadded images}
+\subsection{\new{Iterations, flux, and centroid}}
+
+\new{The fit is iterative because $\mathbf{A}_i$ and $\mathbf{b}_i$ depend on the
+flux $f_i$ and on the current model. The grid is initialized with a circular
+Gaussian whose size matches the HSM \REF\ second moments of each star, and the
+interpolant starts from the mean of these initial grids, constant across the
+CCD. The flux of each star is initialized to the sum of its unmasked pixels.
+Each iteration then (i) computes $\mathbf{A}_i$ and $\mathbf{b}_i$ for every
+star at the current interpolated model $\mathbf{p}(x_i,y_i)$; (ii) solves
+Equation~\eqref{eq:interp_normal} and updates $Q \rightarrow Q + \delta Q$;
+(iii) re-evaluates the normalized model at the position of each star and
+refits its flux, with a linear fit weighted by both the pixel weight and the
+model profile; and (iv) applies the outlier rejection described below. The
+iterations stop when no star is rejected and the total $\chi^2$ decreases by
+less than $0.1$ times the number of degrees of freedom, after at least two and
+at most 15 iterations.}
+
+\new{Piff can also fit the centroid of each star together with its flux, and
+recenter the model so that it stays centered on the grid. This option was
+used in the DES Year~3 analysis. For DP2 it is turned off: the star positions
+$(x_i,y_i)$ are held fixed at their input values (the centroids measured during
+single-frame processing), and the centroid is not fit. The PSF model is
+therefore not forced to be centered, and any offset between the true stellar
+center and the input centroid is absorbed into the \texttt{PixelGrid} model.}
+
+\subsection{\new{Star selection, reserved stars, and outlier rejection}}
+\label{sec:piff_stars}
+
+\new{The input stars are taken from the catalog of isolated stars built by
+associating the single-visit sources across all visits of a tract
+\REF: sources must be unresolved and isolated, i.e., without any other star
+within a fixed radius of their average position. On each CCD, we keep the
+isolated stars with a signal-to-noise ratio between 50 and 1000 (measured with
+a Gaussian-weighted flux) and without any flag related to edges, saturation,
+cosmic rays, interpolated or bad pixels, or a failed centroid. Each star is
+cut out in a $27\times27$ pixel stamp, and stars with fewer than half of their
+stamp pixels unmasked are discarded.}
+
+\new{A fraction of the isolated stars is reserved and never passed to Piff, so
+that they can be used to validate the PSF model. The reserved stars are drawn
+at random from the isolated star catalog of each band, with a random seed fixed
+by a hash, so that a given star is reserved in all the visits of that band.
+The reserved fraction is 10\% [TODO: 10\% is the default of \texttt{reserve\_fraction}, not
+overridden in the v30.0.0 LSSTCam configuration; confirm against the run provenance]. The residuals presented in this paper are measured
+on [TODO: reserved stars only, or all stars? -- to be specified by the author].}
+
+\new{Outliers are rejected on their $\chi^2$, starting from the second
+iteration. For each star, the threshold is the value that a $\chi^2$
+distribution with the star's number of degrees of freedom exceeds with the
+probability of a $4\sigma$ Gaussian deviation ($6.3\times10^{-5}$). When the
+total reduced $\chi^2$ of all stars is larger than one, the threshold is
+multiplied by it. At most 5\% of the stars are removed per iteration, starting
+with those that exceed their threshold the most. Finally, a PSF model is only
+built when the number of stars that remain after rejection is at least $N_{\rm b}$,
+the number of polynomial coefficients; otherwise the CCD has no PSF model.}
+
+\begin{table}[ht]
+\centering
+\caption{\small \new{Piff configuration of the DP2 single-visit PSF model
+(\texttt{refitPsfModelDetector} task).}}
+\label{tab:piff_config}
+\begin{tabular}{ll}
+\hline
+\new{Parameter} & \new{Value} \\
+\hline
+\new{Model} & \new{\texttt{PixelGrid}, $25\times25$ nodes} \\
+\new{Grid spacing $\Delta$} & \new{1 pixel (no oversampling)} \\
+\new{Kernel} & \new{Lanczos, $n=11$} \\
+\new{Fit of the centroid} & \new{no (input positions held fixed)} \\
+\new{Coordinates} & \new{pixel $(x,y)$} \\
+\new{Interpolant} & \new{\texttt{BasisPolynomial}, C++ (Eigen) solver} \\
+\new{Polynomial order $\ell$} & \new{4 ($grizy$), 2 ($u$)} \\
+\new{Stamp size} & \new{$27\times27$ pixels} \\
+\new{Maximum S/N (weight floor)} & \new{200} \\
+\new{Outlier rejection} & \new{$\chi^2$, $4\sigma$, at most 5\% per iteration} \\
+\new{Maximum number of iterations} & \new{15} \\
+\new{Reserved fraction} & \new{10\% [TODO: confirm]} \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Describe how PSF are made for coadded images}\label{sec:coadd_psf}
 
 In DP2 the coadded images are cell-based, built on the \texttt{lsst\_cells\_v2}
 sky map \REF. The sky is divided into small cells, and within each cell the
@@ -200,11 +432,100 @@ This per-cell, spatially constant PSF is the main difference from the coadd PSF
 in DP1, where the coadd PSF was represented as a position-dependent model across
 the patch.
 
-\section{Second moments definition}
+\section{Second moments definition}\label{sec:moments}
+
+\new{Throughout this paper, we characterize the PSF and the accuracy of the PSF
+model through the second moments of stars. For each star, two sets of moments
+are measured with the adaptive-moment algorithm of HSM \REF, as implemented in
+GalSim \REF: the moments of the star itself
+(\texttt{ext\_shapeHSM\_HsmSourceMoments}, aliased to \texttt{slot\_Shape} in
+the catalogs), and the moments of the PSF model evaluated at the position of the
+star (\texttt{ext\_shapeHSM\_HsmPsfMoments}, aliased to
+\texttt{slot\_PsfShape}). In both cases the moments are computed with an
+elliptical Gaussian weight function that is iteratively matched to the shape of
+the profile, and they are expressed in pixel coordinates, in units of
+pixel$^2$. Denoting by $I(x,y)$ the surface brightness of the star (or of the
+PSF model image) and by $W(x,y)$ the adaptive weight, centered on the centroid
+$(\bar{x},\bar{y})$, the second moments are}
+
+\new{\begin{equation}
+    I_{ij} = \frac{\int \mathrm{d}x\,\mathrm{d}y\; W(x,y)\, I(x,y)\,
+             (i-\bar{i})(j-\bar{j})}
+             {\int \mathrm{d}x\,\mathrm{d}y\; W(x,y)\, I(x,y)},
+    \qquad i,j \in \{x,y\}.
+    \label{eq:moments_Iij}
+\end{equation}}
+
+\new{From these moments we define the size $T$ and the two ellipticity
+components $e_1$ and $e_2$ (here the ``distortion'' definition of the
+ellipticity),}
+
+\new{\begin{equation}
+    T = I_{xx} + I_{yy}, \qquad
+    e_1 = \frac{I_{xx} - I_{yy}}{T}, \qquad
+    e_2 = \frac{2\,I_{xy}}{T}.
+    \label{eq:moments_Te1e2}
+\end{equation}}
+
+\new{Applying Equation~\eqref{eq:moments_Te1e2} to the star moments and to the
+PSF-model moments gives $(T_\star, e_{1,\star}, e_{2,\star})$ and
+$(T_{\rm PSF}, e_{1,{\rm PSF}}, e_{2,{\rm PSF}})$, respectively. The PSF
+model residuals are then defined, star by star, as the difference between the
+star and the model,}
+
+\new{\begin{equation}
+    \frac{dT}{T} = \frac{T_\star - T_{\rm PSF}}{T_\star}, \qquad
+    de_1 = e_{1,\star} - e_{1,{\rm PSF}}, \qquad
+    de_2 = e_{2,\star} - e_{2,{\rm PSF}}.
+    \label{eq:moments_residuals}
+\end{equation}}
+
+\new{The size residual is normalized by the size of the star, so that $dT/T$ is
+a dimensionless fractional error that can be compared across bands and seeing
+conditions. With these conventions, a positive $dT/T$ means that the PSF model
+is smaller than the star, and a perfect PSF model gives
+$dT/T = de_1 = de_2 = 0$ up to measurement noise.}
+
+\new{The stars entering these measurements are the PSF candidates selected by
+the pipeline for the single-visit PSF fit described above. Before the fit, a random
+subset of the candidates is flagged as reserved
+(\texttt{calib\_psf\_reserved}) and withheld from the PSF modeling; these
+reserved stars act as a validation sample. The remaining candidates that are
+used to constrain the model are flagged as PSF (training) stars
+(\texttt{calib\_psf\_used}). The two flags are mutually exclusive.
+[TODO: give the reserved fraction set in the pipeline configuration.] Because
+the PSF model is fit to the training stars, their residuals are expected to be
+biased toward zero, whereas the reserved stars give an unbiased estimate of the
+model error at the position of a star that did not enter the fit. Unless stated
+otherwise, the focal-plane averages
+(Figures~\ref{fig:secondMoment_3panel_fov_all_bands_ugr}
+and~\ref{fig:secondMoment_3panel_fov_all_bands_izy}) and the residuals as a
+function of signal-to-noise ratio (Figure~\ref{fig:SNR_PSF}) are computed from
+all PSF candidates, without separating training and reserved stars.}
+
+\new{Finally, when we study the PSF itself rather than the PSF model, as in
+Figure~\ref{fig:dT_vs_height}, we use the star moments alone and remove, for
+each visit and each CCD, the mean over all stars on that CCD,}
+
+\new{\begin{equation}
+    T_\star - \langle T_\star \rangle_{\rm CCD}, \qquad
+    e_{1,\star} - \langle e_{1,\star} \rangle_{\rm CCD}, \qquad
+    e_{2,\star} - \langle e_{2,\star} \rangle_{\rm CCD},
+    \label{eq:moments_ccd_mean}
+\end{equation}}
+
+\new{before averaging over visits. This per-CCD mean subtraction removes most of
+the contribution from the atmospheric seeing, which varies from visit to visit,
+and isolates the fixed pattern within each CCD that is imprinted by the optics
+and by the sensor geometry. Note that the quantities of
+Equation~\eqref{eq:moments_ccd_mean} differ from the PSF model residuals of
+Equation~\eqref{eq:moments_residuals}: they describe the spatial variation of
+the PSF within a CCD, not the error of the PSF model.}
+
 
 \section{Single visit PSF characterization}
 
-\subsection{PSF vs CCD height chip}
+\subsection{PSF vs CCD height chip}\label{sec:psf_height}
 
 \begin{figure*}
         \centering
@@ -492,22 +813,517 @@ background problem in the high-latitude fields.
 
 \subsection{Chromaticity of the PSF}\label{sec:chromaticity}
 
+\new{The PSF model used for DP2 is achromatic: it is built from the PSF stars of each CCD regardless
+of their spectral energy distribution (SED), and no color term is included in the interpolation
+basis of Equation~\eqref{eq:basispoly}. The model therefore describes the PSF of a star with the
+average SED of the PSF stars, and any dependence of the PSF on the SED of the source appears as a
+residual that correlates with stellar color. Three physical effects are expected to produce such a
+dependence. First, atmospheric seeing decreases with wavelength; for Kolmogorov turbulence the
+full width at half maximum scales as $\lambda^{-1/5}$ \REF, so that within a given band a redder
+star, whose effective wavelength is longer, has a smaller PSF than a bluer one. Second, the
+absorption length of photons in silicon increases steeply toward the near infrared \REF: in the
+$z$ and $y$ bands, red photons convert deeper in the sensor, which changes both the lateral charge
+diffusion and the defocus in the fast converging beam, so the sensor contribution to the PSF size
+also depends on the SED \REF. Third, differential chromatic refraction (DCR) disperses the light of
+a star along the vertical direction by an amount that depends on wavelength and scales as $\tan z$,
+where $z$ is the zenith distance; within a band, this elongates the PSF along the vertical, with a
+second-moment contribution proportional to $\tan^2 z$ and to the spread of the refraction over the
+SED of the star \REF.}
+
+\new{To measure these effects, we use the reserved PSF stars (about $10\%$ of the PSF candidates,
+which are not used to build the model) of all DP2 visits outside crowded fields, applying the same
+cut as in Section~\ref{sec:psf_sky_coord} ($|b|>20^\circ$, and away from the LMC and SMC). The
+color of each star is taken from its FGCM $g-i$ color \REF. We use a reprocessing of the PSF star
+tables that also stores the second moments of the stars and of the PSF model in the
+altitude--azimuth (alt--az) frame [TODO: confirm that this reprocessing uses the same PSF model as
+the DP2 release], so that one ellipticity component, $e_1$, is aligned with the direction of DCR
+and $e_2$ is not. Visits without pointing information in the visit table are discarded. The final
+sample contains $11.7$ million reserved stars from $17\,806$ visits ($795$, $2289$, $3228$, $5297$,
+$3662$, and $2535$ visits in $u$, $g$, $r$, $i$, $z$, and $y$, respectively). The residuals $dT/T$,
+$de_1$, and $de_2$ are then averaged in bins of $g-i$ and of $\tan^2 z$ of the visit boresight.}
+
+\begin{figure*}
+    \centering
+    \includegraphics[width=\textwidth]{chroma_residuals_vs_color}
+    \caption{\small \new{Mean PSF second-moment residuals of reserved stars as a function of their
+    $g-i$ color, for each band, averaged over all DP2 visits outside crowded fields and over all
+    airmasses. Left: $dT/T$; middle and right: $de_1$ and $de_2$, measured in the alt--az frame, in
+    which $e_1$ is aligned with the direction of differential chromatic refraction. The ticks at the
+    top of each panel mark the mean $g-i$ color of the PSF stars used to build the model in each
+    band. Bins with fewer than $3000$ stars, and stars bluer than $g-i=0.2$ (less than $2\%$ of the
+    sample), are not shown. Error bars are the standard error of the mean.}}
+    \label{fig:chroma_color}
+\end{figure*}
+
+\new{Figure~\ref{fig:chroma_color} shows the residuals as a function of color for each band. The
+size residual $dT/T$ decreases with color in the $g$, $r$, and $i$ bands: bluer stars are larger,
+and redder stars are smaller, than the PSF model. The effect is strongest in the $g$ band, where
+$dT/T$ goes from $+1.3\times10^{-2}$ at $g-i=0.3$ to $-2.1\times10^{-2}$ at $g-i=3.1$, and it
+decreases toward the red, with a range of about $+2\times10^{-3}$ to $-7\times10^{-3}$ in the $r$
+band and $+2\times10^{-3}$ to $-6\times10^{-3}$ in the $i$ band over the same color range. This
+sign is the one expected from the wavelength dependence of the seeing. The residuals change sign
+near, but somewhat bluer than, the mean color of the PSF stars ($g-i=1.27$, $1.43$, and $1.54$ in
+$g$, $r$, and $i$). In the $z$ and $y$ bands, $dT/T$ is flat with color to within about
+$1\times10^{-3}$. This is consistent with a weaker chromatic seeing at long wavelength, and possibly
+with a partial compensation by the sensor effects described above, but our data do not separate
+these contributions. The $u$ band shows the opposite trend, with $dT/T$ increasing from
+$-1.7\times10^{-3}$ at $g-i=0.3$ to $+5.9\times10^{-3}$ at $g-i=1.3$; the $u$-band sample is
+small and covers a narrow color range ($95\%$ of the stars are bluer than $g-i\simeq1.2$), and we
+have not investigated the origin of this trend [TODO].}
+
+\new{The ellipticity residual $de_1$ in the alt--az frame shows a strong color dependence in the
+$g$ band, from $-6.0\times10^{-3}$ at $g-i=0.3$ to $+7.9\times10^{-3}$ at $g-i=3.1$, a weaker one in
+the $r$ band (from $-0.7\times10^{-3}$ to $+1.0\times10^{-3}$), and no trend above
+about $4\times10^{-4}$ in the $i$, $z$, and $y$ bands. The component $de_2$, which is not affected
+by DCR, stays below $5\times10^{-4}$ in absolute value in all bands and over most of the color
+range.}
+
+\begin{figure*}
+    \centering
+    \includegraphics[width=\textwidth]{chroma_de1_vs_airmass}
+    \caption{\small \new{Ellipticity residual $de_1$ of reserved stars, measured in the alt--az
+    frame, as a function of $\tan^2 z$ of the visit, for blue ($g-i<0.8$), intermediate
+    ($0.8<g-i<1.8$), and red ($g-i>1.8$) stars, in the $g$ (left), $r$ (middle), and $i$ (right)
+    bands. DP2 visits outside crowded fields. Note the different vertical scales. Error bars are the
+    standard error of the mean.}}
+    \label{fig:chroma_dcr}
+\end{figure*}
+
+\new{Figure~\ref{fig:chroma_dcr} isolates the DCR contribution by splitting the stars into three
+color groups and plotting $de_1$ as a function of $\tan^2 z$. In the $g$ band, the residuals of
+the blue and red groups grow with $\tan^2 z$ with opposite signs, while the intermediate group,
+whose colors are closest to those of the PSF stars, stays within a few $10^{-3}$ of zero. At the
+largest zenith distances of the sample ($\tan^2 z\simeq2$, i.e., $z\simeq55^\circ$), $de_1$ reaches
+$-1.3\times10^{-2}$ for blue stars and $+1.9\times10^{-2}$ for red stars. The same pattern is
+present in the $r$ band at the $10^{-3}$ level, and it is no longer clearly detected in the $i$
+band, where the residuals stay below $10^{-3}$ and do not follow a monotonic trend with
+$\tan^2 z$. This growth with $\tan^2 z$, its sign change with color, and its rapid decrease from
+$g$ to $i$, where the refractive index of air varies less with wavelength, are the expected
+signature of DCR. In this alt--az convention, the ellipticity of the PSF model itself becomes more
+negative with airmass (in a subsample of one in twenty $g$-band visits, the median $e_1$ of the
+model is about $-0.04$ for $0.6<\tan^2 z<1$ and $-0.075$ for $\tan^2 z>1$), so that negative values
+of $e_1$ correspond to the elongation along the vertical [TODO: confirm the sign convention of the
+alt--az moments]. The negative $de_1$ of blue stars thus means that they are more elongated by DCR
+than the PSF model, and the positive $de_1$ of red stars that they are less elongated, as expected
+from the stronger dispersion of the atmosphere at short wavelength. Close to the zenith
+($\tan^2 z<0.1$), the $g$-band residuals have the opposite sign (about $+2\times10^{-3}$ for blue
+stars and $-2\times10^{-3}$ for red stars); this small effect is not explained by DCR, and we do
+not investigate it further here [TODO].}
+
+\new{DCR also contributes to the size residuals: in the $g$ band, $dT/T$ of the blue and red groups
+grows in amplitude with $\tan^2 z$. The color dependence of $dT/T$ is nevertheless already present
+close to the zenith: for the $175$ $g$-band visits with $\tan^2 z<0.1$, $dT/T$ still goes from
+$+8\times10^{-3}$ for $0<g-i<0.5$ to $-1.2\times10^{-2}$ for $3<g-i<3.5$, which indicates that the
+wavelength dependence of the seeing, and not only DCR, contributes to the size residuals.}
+
+\new{In summary, the achromatic PSF model of DP2 leaves color-dependent residuals at the
+$10^{-2}$ level in the $g$ band, at the few $10^{-3}$ level in the $r$ and $i$ bands, and below
+$\sim10^{-3}$ in the $z$ and $y$ bands, with a DCR component that dominates the ellipticity
+residuals in the $g$ band and grows with airmass. These residuals are measured on stars; galaxies,
+whose SEDs differ from those of the PSF stars, will be affected in a similar way, which matters
+for weak-lensing shear measurements \REF. Adding a color term to the PSF interpolation, as
+mentioned in the description of the PSF model above and as done in the DES Year~3 analysis \REF, and modeling DCR explicitly,
+are natural next steps.}
+
 \subsection{PSF in sky coord}\label{sec:psf_sky_coord}
 
-\subsection{Rho stat at Single visit}
+\begin{figure*}
+        \centering
+        \includegraphics[width=\textwidth]{skysv_3panel_u}
+        \includegraphics[width=\textwidth]{skysv_3panel_g}
+        \includegraphics[width=\textwidth]{skysv_3panel_r}
+        \caption{\small \new{Mean single-visit PSF second-moment residuals of reserved stars on the
+        sky, for the $u$ (top), $g$ (middle), and $r$ (bottom) bands. From left to right:
+        $\delta T/T$, $\delta e_1$, and $\delta e_2$, averaged over all DP2 visits of the band in
+        HEALPix pixels of $\simeq 55$~arcmin ($N_{\rm side}=64$), shown in an equatorial Mollweide
+        projection centered on $\alpha=0^\circ$ (right ascension increasing to the left) and
+        restricted to $\delta<40^\circ$. The ellipticities are measured in the sky frame (see
+        text). No crowded-field cut is applied. The dashed lines show the cut used for
+        Figures~\ref{fig:secondMoment_3panel_fov_all_bands_ugr}
+        and~\ref{fig:secondMoment_3panel_fov_all_bands_izy}: Galactic latitude $|b|=20^\circ$, and
+        circles of $10^\circ$ and $5^\circ$ radius around the LMC and the SMC. The color scale is
+        $\pm5\times10^{-3}$ for $\delta T/T$ and $\pm2\times10^{-3}$ for $\delta e_1$ and
+        $\delta e_2$.}}
+        \label{fig:skysv_3panel_ugr}
+\end{figure*}
 
+\begin{figure*}
+        \centering
+        \includegraphics[width=\textwidth]{skysv_3panel_i}
+        \includegraphics[width=\textwidth]{skysv_3panel_z}
+        \includegraphics[width=\textwidth]{skysv_3panel_y}
+        \caption{\small \new{Same as Figure~\ref{fig:skysv_3panel_ugr}, for the $i$ (top), $z$
+        (middle), and $y$ (bottom) bands.}}
+        \label{fig:skysv_3panel_izy}
+\end{figure*}
 
+\begin{figure*}
+        \centering
+        \includegraphics[width=0.85\textwidth]{skysv_dTT_vs_b_density}
+        \caption{\small \new{Mean $\delta T/T$ of reserved stars, per band. Left: as a function of
+        the absolute Galactic latitude $|b|$, in $4^\circ$ bins, after removing the LMC and SMC
+        regions; the dashed vertical line marks the $|b|=20^\circ$ cut. Right: as a function of
+        the local density of PSF candidate stars per visit, computed in HEALPix pixels of
+        $\simeq 14$~arcmin ($N_{\rm side}=256$) covered by at least 10 visits, all sky regions
+        included. Bins with fewer than 5000 reserved stars are not shown. The error bars are the
+        standard error of the mean; they neglect the correlations between stars of the same visit
+        and are therefore lower limits.}}
+        \label{fig:skysv_profiles}
+\end{figure*}
 
-\section{Deep coadd PSF Characterization}
+\new{The focal-plane averages of Figures~\ref{fig:secondMoment_3panel_fov_all_bands_ugr}
+and~\ref{fig:secondMoment_3panel_fov_all_bands_izy} combine many visits pointed at different
+parts of the sky, so they average out any dependence of the PSF residuals on \emph{what} is
+observed. To look for such a dependence, we now average the same residuals in sky coordinates.
+Because the orientation of the focal plane on the sky changes from visit to visit, ellipticities
+measured in pixel coordinates cannot be meaningfully averaged at a fixed sky position. We
+therefore use second moments measured in the local tangent plane of the sky, $I_{uu}$,
+$I_{vv}$, and $I_{uv}$, for both the stars and the PSF model, and define
+$T = I_{uu} + I_{vv}$, $e_1 = (I_{uu} - I_{vv})/T$, and $e_2 = 2I_{uv}/T$, so that $e_1$ and
+$e_2$ are referred to the right-ascension and declination axes; the size residual $\delta T/T$
+does not depend on this choice. These sky-frame moments come from a reprocessing of the DP2
+single-visit PSF star catalogs [TODO: describe or cite the reprocessing that added the sky-frame
+moments]. They are missing for 390 of the 29\,680 DP2 visits (272 of them in the $y$ band), which
+are left out. We use only the reserved stars, which are not used to fit the PSF model, and, unlike
+in the focal-plane analysis, we keep the crowded fields.
+Figures~\ref{fig:skysv_3panel_ugr} and~\ref{fig:skysv_3panel_izy} show the resulting maps of
+$\delta T/T$, $\delta e_1$, and $\delta e_2$ for each band, built from between
+$8.3\times10^{6}$ ($u$) and $5.5\times10^{7}$ ($i$) reserved stars.}
 
-\subsection{PSF in sky coord}
+\new{Away from the Galactic plane and the Magellanic Clouds, the maps show no coherent
+large-scale structure: for $|b|\geq40^\circ$, the mean $\delta T/T$ is between $-6\times10^{-4}$
+and $-2\times10^{-4}$ in $grizy$, and $+6\times10^{-4}$ in $u$. In contrast, the $\delta T/T$
+maps of the $grizy$ bands are dominated by strongly negative regions --- where the PSF model is
+larger than the stars --- that coincide with the densest stellar fields of the survey. The
+strongest signal lies toward the Galactic bulge: within $15^\circ$ of the Galactic center, the
+mean $\delta T/T$ ranges from $-5.7\times10^{-3}$ ($g$) to $-1.6\times10^{-2}$ ($i$). Over the
+whole low-latitude region ($|b|<20^\circ$), it is between $-4.0\times10^{-3}$ ($g$ and $y$) and
+$-6.2\times10^{-3}$ ($z$). The LMC is the second negative region: within $10^\circ$ of its
+center, the mean $\delta T/T$ is between $-2.8\times10^{-3}$ ($z$) and $-6.7\times10^{-3}$ ($g$
+and $r$); it reaches $-5\times10^{-3}$ to $-1.6\times10^{-2}$ within $5^\circ$ of the center in
+$griz$, and returns to between $-2.3\times10^{-3}$ and $-3\times10^{-4}$ at $10^\circ$--$20^\circ$
+from the center. The SMC is only sparsely covered and does not show a signal of consistent sign
+across bands. The $u$ band is the exception: its low-latitude mean, $+5.9\times10^{-4}$, is the
+same as at high latitude. [TODO: explain why $u$ does not show the crowded-field bias.] The
+ellipticity residuals are much less affected: in every band, the mean $\delta e_1$ and
+$\delta e_2$ over $|b|<20^\circ$ stay below $2.5\times10^{-4}$ in absolute value. The
+$\delta e_1$ and $\delta e_2$ maps are dominated by noise and by sharp-edged patches that follow
+the footprints of individual visits or groups of visits rather than any astrophysical structure;
+the most visible one, a positive $\delta e_2$ of $1.6\times10^{-3}$ in a low-latitude $g$-band
+field toward the Galactic anticenter ($90^\circ<\alpha<135^\circ$), is covered by at most nine
+visits. Similar sharp transitions appear in $\delta T/T$, for instance at the eastern edge of the
+bulge region.}
 
-\subsection{Rho stat at deep coadd level}
+\new{Figure~\ref{fig:skysv_profiles} makes the link with stellar density explicit. As a function
+of Galactic latitude (left panel, LMC and SMC excluded), the mean $\delta T/T$ of the $grizy$
+bands is flat at high latitude, starts to decrease below $|b|\simeq30^\circ$, and drops sharply
+below $|b|\simeq15^\circ$, reaching between $-4\times10^{-3}$ and $-1.4\times10^{-2}$ for
+$|b|<12^\circ$. The same trend appears when $\delta T/T$ is binned in the local density of PSF
+candidate stars (right panel, all regions included): the residual stays mostly within $10^{-3}$
+of zero below about $2\times10^{3}$ stars per visit and per square degree, and becomes
+systematically negative at higher densities, between $-2.5\times10^{-3}$ and
+$-9.5\times10^{-3}$ in $griz$; in $y$, the decrease starts at a higher density, around
+$7\times10^{3}$~deg$^{-2}$. The bias is therefore driven by the stellar density, whether the
+stars belong to the Milky Way or to the LMC, rather than by the position on the sky itself.}
+
+\new{The bias is not specific to the reserved stars. The stars used to fit the PSF model show the
+same deficit at $|b|<20^\circ$, with a mean $\delta T/T$ between $-3.4\times10^{-3}$ ($g$) and
+$-5.4\times10^{-3}$ ($z$), close to the values for the reserved stars. The effect is therefore not
+caused by overfitting: in crowded fields, the PSF model is systematically larger than the very
+stars it is built from. We attribute it to the background-subtraction problems already identified
+in the focal-plane analysis: in a crowded field, the background estimate is biased by the light
+of unresolved stars and by the wings of the many resolved ones, and, as discussed above, a
+spatially varying background both biases the second-moment measurements and is absorbed into the
+PSF model. [TODO: confirm the mechanism; contamination of the PSF stars by their neighbors
+(blending) could produce a similar signature, and the sign of the effect should be checked
+against the expected impact of an over- or under-subtracted background.]}
+
+\new{These results motivate the crowded-field cut applied to the focal-plane averages, which
+removes the stars within $10^\circ$ of the LMC, within $5^\circ$ of the SMC, or at
+$|b|<20^\circ$. These regions are far from negligible in DP2: based on the HEALPix maps, they
+contain between 66\% ($i$) and 85\% ($u$) of all reserved stars. However, they carry a size bias of
+several $\times10^{-3}$, comparable to the strongest structures of
+Figures~\ref{fig:secondMoment_3panel_fov_all_bands_ugr}
+and~\ref{fig:secondMoment_3panel_fov_all_bands_izy}, which would bias the focal-plane averages if
+these regions were included. Improvements to the background estimation in crowded fields are
+discussed in Section~\ref{sec:discussion}.}
+
+\subsection{Rho stat at Single visit}\label{sec:rhosv}
+
+\new{The spatial correlations of the PSF model residuals are commonly used to
+propagate PSF errors into weak-lensing shear measurements, through the
+so-called $\rho$ statistics \REF{} (Rowe 2010; Jarvis et al.\ 2016). We do not
+discuss the full set of $\rho$ and $\tau$ statistics here, and restrict
+ourselves to the two auto-correlations of the residuals defined in
+Section~\ref{sec:moments}: the ellipticity residual correlation
+$\xi_+(\theta)=\langle \delta e;\delta e\rangle$, which for the spin-2 residual
+$\delta e = \delta e_1 + i\,\delta e_2$ reads
+$\langle \delta e_{1,i}\,\delta e_{1,j} + \delta e_{2,i}\,\delta e_{2,j}\rangle$
+averaged over star pairs $(i,j)$ separated by $\theta$, and the size residual
+correlation $\xi(\theta)=\langle \delta T/T;\delta T/T\rangle$. We use the
+moments measured in sky coordinates, with $e_1$, $e_2$ and $T$ as in
+Equation~\eqref{eq:moments_Te1e2} (no responsivity factor), $\delta e = e_\star -
+e_{\rm PSF}$ and $\delta T/T = (T_\star - T_{\rm PSF})/T_\star$.}
+
+\new{At the single-visit level, a fraction of the PSF candidate stars is
+reserved, i.e., withheld from the Piff fit, so that the model can be validated
+on stars it was not trained on (Section~\ref{sec:piff_stars}). We split the PSF stars into training stars
+(used in the fit and not reserved) and reserved stars (reserved and not used),
+and compute the correlations separately for training $\times$ training,
+reserved $\times$ reserved, and training $\times$ reserved pairs. Only pairs of
+stars from the same visit enter the correlations. We apply the same
+crowded-field cut as for the rest of the paper ($|b| > 25^\circ$, and more than
+$10^\circ$ and $5^\circ$ away from the centers of the LMC and the SMC,
+respectively). Combining the $r$, $i$, and $z$ bands, this leaves 11\,677
+visits, with $2.8\times10^{8}$ training and $3.4\times10^{7}$ reserved star
+measurements (reserved stars thus represent about 11\% of the PSF stars). The
+correlations are computed in 28 logarithmic bins between 0.1 and 200~arcmin,
+and their uncertainties are estimated by jackknife resampling over 50 groups of
+visits. They are shown in Figure~\ref{fig:rhosv_xi}.}
+
+\begin{figure*}
+    \centering
+    \includegraphics[width=\textwidth]{rho_sv_train_reserved_riz}
+    \caption{\small \new{Correlation functions of the single-visit PSF model
+    residuals in the $riz$ bands, as a function of the separation $\theta$, for
+    training $\times$ training (coral), reserved $\times$ reserved (teal), and
+    training $\times$ reserved (gold) pairs of PSF stars from the same visit.
+    Left: $\xi_+(\theta)=\langle \delta e;\delta e\rangle$. Right:
+    $\xi(\theta)=\langle \delta T/T;\delta T/T\rangle$. The vertical axis is
+    logarithmic on both sides of a linear region around zero. The dotted
+    vertical line marks the side of an LSSTCam CCD (13.3~arcmin). Error bars
+    are jackknife estimates over 50 groups of visits.}}
+    \label{fig:rhosv_xi}
+\end{figure*}
+
+\new{Above the size of a CCD ($\theta \gtrsim 15$~arcmin), the three pair
+combinations agree: $\langle \delta e;\delta e\rangle$ is about
+$10^{-7}$ and slowly decreases with separation, and
+$\langle \delta T/T;\delta T/T\rangle$ is about $2$--$3\times10^{-6}$. Below
+the size of a CCD, both correlations are much larger and depend strongly on the
+role of the stars in the fit. For $\langle \delta e;\delta e\rangle$, the
+reserved $\times$ reserved correlation is positive and reaches about
+$10^{-4}$ at the smallest separations, whereas the training $\times$ training
+correlation is much smaller at $\theta \lesssim 0.4$~arcmin and becomes
+negative between about 0.5 and 4~arcmin, with a minimum of about
+$-1.6\times10^{-5}$ near 2~arcmin. The training $\times$ reserved correlation
+lies between the two: it is positive below about 2~arcmin and negative between
+about 2 and 4~arcmin. The size residuals follow the same ordering --- reserved
+$\times$ reserved above training $\times$ reserved, itself above training
+$\times$ training --- but with a lower signal-to-noise ratio, and they remain
+positive at all separations. The sharp drop of all correlations at the CCD
+scale reflects the fact that each CCD has its own PSF model
+(Equation~\ref{eq:basispoly}), so that two stars on different CCDs share no
+fitted parameters.}
+
+\new{The negative correlation of the training residuals at small separations is
+not a sign of a pathological fit; it is expected for any least-squares fit, as
+shown in Appendix~\ref{app:overtraining}. Because the fitted model depends on
+the training stars, the residuals of two nearby training stars are
+anti-correlated through the model, by an amount
+$-\boldsymbol{\alpha}_i^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_j$ that
+tends to $-\boldsymbol{\alpha}_i^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_i<0$
+at small separation (Equation~\ref{eq:app_cov_in}), while the residuals of two
+reserved stars carry the opposite term (Equation~\ref{eq:app_cov_out}). If the
+model described the data perfectly, the two correlations would be exactly
+opposite. They are not, which means that a second contribution, common to all
+pairs and not captured by the per-CCD model, adds to both; this contribution is
+estimated by the average of the training and reserved correlations, and is
+positive at small separation. A pair made of one training and one reserved star
+carries neither fit term, and is expected to measure this common contribution
+alone [TODO: this last point is derived in the appendix but is not in the
+original note; to be validated]. Indeed, below 1~arcmin the training $\times$
+reserved correlation of $\langle \delta e;\delta e\rangle$ is within about 20\%
+of the average of the training $\times$ training and reserved $\times$ reserved
+correlations, and it changes sign together with this average around 2~arcmin.
+The half-difference between the reserved and training correlations, which
+estimates the fit term
+$\boldsymbol{\alpha}_i^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_j$,
+is about $4\times10^{-5}$ at 0.1~arcmin and decreases to zero at
+$\theta\approx 4$--5~arcmin.}
+
+\new{Finally, since a difference between the training and validation
+correlations is present for any fit, whether well or poorly constrained, the
+comparison between them does not provide a natural threshold for defining
+overtraining (Appendix~\ref{app:overtraining}). A negative small-scale
+correlation of the training residuals must therefore not be read on its own as
+evidence that the PSF model has too many degrees of freedom. [TODO: author ---
+interpretation of the positive common term below $\sim$2~arcmin, e.g.\ PSF
+structure on scales smaller than the per-CCD polynomial interpolation can
+follow?]}
+
+\section{Deep coadd PSF Characterization}\label{sec:coadd_psf_char}
+
+\new{The PSF of the DP2 deep coadds is not fit to the stars of the coadded images. Instead, it is
+built cell by cell from the single-visit PSF models of the contributing detectors, as described in
+Section~\ref{sec:coadd_psf}. Its quality therefore depends on both the single-visit PSF
+models and the way they are warped and combined. To test it, we compare the second moments of
+stars measured on the deep coadds with the second moments of the cell PSF of the cell that
+contains each star, using the same $\delta T/T$, $\delta e_1$, and $\delta e_2$ residuals as for
+single visits.}
+
+\subsection{PSF in sky coord}\label{sec:skycoadd_sky}
+
+\begin{figure*}
+        \centering
+        \includegraphics[width=0.32\textwidth]{coadd_sky_3panel_u_reserved}
+        \includegraphics[width=0.32\textwidth]{coadd_sky_3panel_g_reserved}
+        \includegraphics[width=0.32\textwidth]{coadd_sky_3panel_r_reserved}
+        \caption{\small \new{Average deep-coadd PSF second-moment residuals, star minus cell PSF, on
+        the sky for the $u$, $g$, and $r$ bands (left to right). In each column, the panels show,
+        from top to bottom, $\delta T/T$, $\delta e_1$, and $\delta e_2$ (in units of $10^{-3}$),
+        averaged over the reserved stars in HEALPix pixels of $0.84~\mathrm{deg}^2$
+        ($N_{\rm side}=64$); pixels with fewer than 10 stars are left empty. The color scales are
+        the same as for the single-visit sky maps of Section~\ref{sec:psf_sky_coord}, and values
+        outside the range are saturated. The dashed lines mark the crowded-field cut used for the
+        focal-plane maps ($|b| = 20^\circ$ and $10^\circ$ around the LMC); no cut is applied
+        here.}}
+        \label{fig:skycoadd_sky_3panel_ugr}
+\end{figure*}
+
+\begin{figure*}
+        \centering
+        \includegraphics[width=0.32\textwidth]{coadd_sky_3panel_i_reserved}
+        \includegraphics[width=0.32\textwidth]{coadd_sky_3panel_z_reserved}
+        \includegraphics[width=0.32\textwidth]{coadd_sky_3panel_y_reserved}
+        \caption{\small \new{Same as Figure~\ref{fig:skycoadd_sky_3panel_ugr}, for the $i$, $z$,
+        and $y$ bands.}}
+        \label{fig:skycoadd_sky_3panel_izy}
+\end{figure*}
+
+\new{To produce the coadd equivalent of the single-visit sky maps of
+Section~\ref{sec:psf_sky_coord}, we use the DP2 deep-coadd object catalogs of all 2176 tracts of
+the \texttt{lsst\_cells\_v2} sky map. In each band, we select primary point sources
+(\texttt{refExtendedness}~$=0$) that are flagged as reserved stars in the single-visit PSF fits
+(flag \texttt{calib\_psf\_reserved}), and we reject stars whose center is flagged with
+\texttt{INEXACT\_PSF}. For each star we compute $\delta T/T$, $\delta e_1$, and $\delta e_2$
+between the star moments measured on the coadd and the moments of the cell PSF, and we average
+them in HEALPix pixels of $0.84~\mathrm{deg}^2$. This selection contains between
+$0.69\times10^{6}$ ($u$ band) and $2.38\times10^{6}$ ($r$ band) stars per band, with a median of
+168 to 256 stars per pixel depending on the band. The resulting maps are shown in
+Figures~\ref{fig:skycoadd_sky_3panel_ugr} and~\ref{fig:skycoadd_sky_3panel_izy}.}
+
+\new{Away from crowded fields (pixels with $|b|>20^\circ$, more than $10^\circ$ from the LMC and
+$5^\circ$ from the SMC), the ellipticity residuals show no coherent structure. In all bands, the
+pixel-to-pixel scatter of $\delta e_1$ and $\delta e_2$ (robust standard deviation between
+$0.96\times10^{-3}$ and $1.7\times10^{-3}$) is within $20\%$ of the scatter expected from shape
+noise alone ($0.9$--$1.5\times10^{-3}$), and the median residuals are below $10^{-4}$ in
+absolute value. The size residual $\delta T/T$ is not consistent with noise: its pixel-to-pixel
+scatter ($2.4$--$3.2\times10^{-3}$) exceeds the expected noise ($1.5$--$2.1\times10^{-3}$), and its
+median ranges from $-2.1\times10^{-3}$ in the $u$ band to $+0.5\times10^{-3}$ in the $z$ band. The
+excess scatter is visible in the maps as large-scale structure: $\delta T/T$ is negative in the
+northern part of the footprint, around $\mathrm{RA}\simeq0$--$30^\circ$ and
+$\mathrm{Dec}\gtrsim0^\circ$, in most bands, and it increases toward the Galactic plane.}
+
+\new{The strongest features are tied to the Galactic plane. Within $|b|<20^\circ$, the stars are
+systematically larger than the coadd PSF in the $g$, $r$, $i$, $z$, and $y$ bands, with a median
+$\delta T/T$ between $6.7\times10^{-3}$ ($g$) and $1.8\times10^{-2}$ ($z$), and the ellipticity
+residuals scatter well beyond the color range in both directions. The $u$ band is the exception,
+with a median $\delta T/T$ of $-0.6\times10^{-3}$ at low Galactic latitude. As in single visits,
+these features are fixed on the sky and concentrated at low Galactic latitude, which is
+consistent with the background-subtraction problems in crowded fields discussed in
+Section~\ref{sec:psf_sky_coord} rather than with a problem in the coadd PSF construction itself. [TODO: check that the amplitude and sign of the
+low-latitude excess match the single-visit maps.]}
+
+\new{The comparison with the focal-plane maps of
+Figures~\ref{fig:secondMoment_3panel_fov_all_bands_ugr}
+and~\ref{fig:secondMoment_3panel_fov_all_bands_izy} is instructive. The features that are fixed
+on the focal plane --- the annulus at the edge of the field, the amplifier pattern in the $u$ band,
+the annealing pattern of the E2V sensors, fringing, and the ITL-chip structure --- are not visible
+on the coadd sky maps. Because the survey dithers, each position on the sky is covered by visits
+that place it at different positions on the focal plane, so these features are averaged out on
+the coadd; the $0.84~\mathrm{deg}^2$ pixels, larger than a single CCD, smooth them further.
+What remains on the coadd is therefore dominated by features that are fixed on the sky. The
+small, isolated fields, which are observed with a limited range of pointings, show more structure
+on the scale of the field, for instance the field near $(\mathrm{RA},\mathrm{Dec})\simeq(5^\circ,
+-47^\circ)$ in the $i$ band. [TODO: check whether this is the focal-plane annulus, not averaged out
+because of the small dithers.]}
+
+\subsection{Rho stat at deep coadd level}\label{sec:rhocoadd}
+
+\new{We now repeat the test of the previous section at the level of the deep coadds, using the
+coadd object catalogs and the cell-based coadd PSF described in
+Section~\ref{sec:coadd_psf}. For each coadd object, the second moments of
+the star and of the PSF model are both measured on the coadd image; the PSF moments are
+therefore those of the cell PSF, evaluated at the center of the cell that contains the star. As
+for single visits, we compute the ellipticity and size residuals, $\delta e = e_{\rm star} -
+e_{\rm PSF}$ (with $e = e_1 + i e_2$) and $\delta T/T$, and their two-point correlation
+functions, $\xi_+(\theta) = \langle \delta e ; \delta e \rangle$ and $\xi(\theta) = \langle
+\delta T/T ; \delta T/T \rangle$, as a function of angular separation $\theta$.}
+
+\new{The training and reserved flags of the single-visit PSF fits are propagated to the coadd
+object catalog: a coadd object is flagged as used (respectively reserved) if it was flagged as
+such in more than a given fraction of its input visits [TODO: the pipeline default is $20\%$;
+confirm the DP2 configuration]. We select primary point sources
+(\texttt{refExtendedness} $=0$) that carry one of these two flags, and we reject objects with the
+\texttt{INEXACT\_PSF} flag at their center. No coadd object in DP2 carries both flags. As for the
+single-visit analysis, we exclude crowded regions ($|b| < 25^\circ$, and within $10^\circ$ of the
+LMC and $5^\circ$ of the SMC). Combining the $r$, $i$, and $z$ bands, this leaves
+$18\,586\,148$ training and $2\,196\,529$ reserved star measurements. The correlation functions
+are computed with TreeCorr \REF\ in 28 logarithmic bins between $0.1$ and $200$~arcmin, and the
+uncertainties are estimated by jackknife resampling over 50 patches on the sky.}
+
+\begin{figure*}
+        \centering
+        \includegraphics[width=\textwidth]{rho_coadd_train_reserved_riz}
+        \caption{\small \new{Correlation functions of the PSF residuals measured on the DP2 deep
+        coadds, combining the $r$, $i$, and $z$ bands. Left: $\xi_+(\theta) = \langle \delta e ;
+        \delta e \rangle$; right: $\xi(\theta) = \langle \delta T/T ; \delta T/T \rangle$, for
+        training $\times$ training, reserved $\times$ reserved, and training $\times$ reserved
+        star pairs. The vertical dotted line marks the size of a coadd cell ($150$ pixels, i.e.\
+        $0.5$~arcmin), within which the coadd PSF is constant. The $y$ axis is linear between
+        $-10^{-8}$ and $10^{-8}$ (left) and between $-10^{-7}$ and $10^{-7}$ (right), and
+        logarithmic beyond. Errors are jackknife estimates over 50 sky patches.}}
+        \label{fig:rhocoadd_xi}
+\end{figure*}
+
+\new{The results are shown in Figure~\ref{fig:rhocoadd_xi}. The main difference from the
+single-visit case is that the training $\times$ reserved correlation is no longer negative at
+small scales: for both $\langle \delta e ; \delta e \rangle$ and $\langle \delta T/T ; \delta
+T/T \rangle$ it is positive at all separations, and it lies between the training $\times$
+training and the reserved $\times$ reserved correlations. The signature of overtraining
+described in Appendix~\ref{app:overtraining} therefore disappears at the coadd level. Above
+$\theta \simeq 4$~arcmin, the three combinations agree within their uncertainties. Below this
+scale, the residuals of the reserved stars are more strongly correlated than those of the
+training stars; at $\theta \simeq 1$~arcmin, for instance, $\langle \delta e ; \delta e
+\rangle$ is about $1.4\times10^{-6}$, $3.0\times10^{-6}$, and $4.5\times10^{-6}$ for training
+$\times$ training, training $\times$ reserved, and reserved $\times$ reserved pairs,
+respectively. This ordering indicates that part of the small-scale residual signal is still
+absorbed by the single-visit fits for the training stars, and that the reserved stars give the
+more faithful estimate of the coadd PSF errors on these scales.}
+
+\new{This behavior can be understood from the way the coadd PSF is built (see
+Section~\ref{sec:coadd_psf}). At the single-visit level,
+the PSF model is fit directly to the training stars, so the residuals of these stars are tied to
+the model through the fit, and the fit residuals of nearby stars become correlated with each
+other (Appendix~\ref{app:overtraining}). At the coadd level, two things break this link. First,
+the cell PSF is approximated as spatially constant: it is evaluated once, at the center of the
+cell, and is not re-evaluated at the position of each star, so the coadd PSF moments are not the
+single-visit model evaluated where the star was fit. Second, the cell PSF is a weighted average
+over many visits, each with its own PSF model [TODO: a given star has the same training/reserved status in every visit, since the reserved stars are drawn per band with a fixed seed (Section~\ref{sec:piff_stars}); the argument should rest on the dithering and averaging, not on different star sets], and the coadd
+measurement of a given star is itself an average over those visits. The coadd star residuals are
+therefore no longer correlated with the model through a single fit in the same way, and the
+negative training $\times$ reserved correlation seen in single visits is washed out.}
+
+\new{[TODO: author to check.] The training $\times$ training correlation of $\delta e$ still
+shows a negative dip between about $2$ and $4$~arcmin, which is clearer in the individual bands
+than in the $riz$ combination. Its most negative values are $(-1.1 \pm 0.5)\times10^{-6}$ at
+$\theta \simeq 2.3$~arcmin in $r$, and $(-0.9 \pm 0.4)\times10^{-6}$ and $(-0.9 \pm
+0.2)\times10^{-6}$ at $\theta \simeq 3$~arcmin in $i$ and $z$, respectively. No corresponding
+negative signal is seen in the reserved $\times$ reserved correlation, nor, at a significant
+level, in the training $\times$ reserved correlation. Its origin is not yet understood; it may be
+a residual of the single-visit fit that survives the coadd averaging for the training stars
+only.}
+
 
 \section{Discussion}\label{sec:discussion}
+
+[NOTE TO AGENT: DONT DO ANYTHING ON THIS SECTION]
 
 Need to talk about how to handle background in the future. \\
 Need to talk how to handle height map in the future.
 
 
 \section{Conclusion}
+
+[NOTE TO AGENT: DONT DO ANYTHING ON THIS SECTION]

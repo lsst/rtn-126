@@ -1,0 +1,153 @@
+\section{Correlation of fit residuals: training versus validation}\label{app:overtraining}
+
+\new{The residuals of a fit are correlated with one another through the model
+that comes out of the fit. When we compare the correlations of the residuals of
+data that contributed to the fit with those of data that did not, we find very
+different results, whatever the situation, whether the fit is well constrained
+or not. In practice, this difference indicates that there is no natural
+threshold for defining overtraining. We derive this result below for a linear
+model, and then relate it to the single-visit PSF residuals of
+Section~\ref{sec:rhosv}.}
+
+\subsection{Notation}
+
+\new{Let $\mathbf{Y}=(y_1,\dots,y_N)^{\mathsf T}$ be a set of $N$ data described
+by a model that is linear in its parameters $\boldsymbol{\theta}$. We write the
+model value of datum $i$, measured at position $\mathbf{x}_i$, as
+\begin{equation}
+    E[y(\mathbf{x})] = \boldsymbol{\alpha}(\mathbf{x})^{\mathsf T}\boldsymbol{\theta},
+    \label{eq:app_alpha}
+\end{equation}
+and collect the vectors $\boldsymbol{\alpha}_i \equiv
+\boldsymbol{\alpha}(\mathbf{x}_i)$ as the rows of the design matrix
+$\mathbf{A}$, so that
+\begin{equation}
+    E[\mathbf{Y}] = \mathbf{A}\,\boldsymbol{\theta}.
+    \label{eq:app_model}
+\end{equation}
+In other words, we assume that ``the model describes the data''. If the data
+have a covariance matrix $\mathbf{C}=\mathrm{Cov}(\mathbf{Y},\mathbf{Y}^{\mathsf T})$,
+with inverse $\mathbf{W}=\mathbf{C}^{-1}$, the least-squares estimator of
+$\boldsymbol{\theta}$ is
+\begin{equation}
+    \hat{\boldsymbol{\theta}} =
+        \left(\mathbf{A}^{\mathsf T}\mathbf{W}\mathbf{A}\right)^{-1}
+        \mathbf{A}^{\mathsf T}\mathbf{W}\,\mathbf{Y},
+    \label{eq:app_lsq}
+\end{equation}
+with covariance matrix
+\begin{equation}
+    \mathbf{C}_\theta =
+        E\!\left[(\hat{\boldsymbol{\theta}}-\boldsymbol{\theta})
+                 (\hat{\boldsymbol{\theta}}-\boldsymbol{\theta})^{\mathsf T}\right]
+        = \left(\mathbf{A}^{\mathsf T}\mathbf{W}\mathbf{A}\right)^{-1}.
+    \label{eq:app_ctheta}
+\end{equation}
+The estimator can therefore be rewritten as
+$\hat{\boldsymbol{\theta}} = \mathbf{C}_\theta\,\mathbf{A}^{\mathsf T}\mathbf{W}\,\mathbf{Y}$.
+The residual of datum $i$ with respect to the fitted model is
+$r_i = y_i - \boldsymbol{\alpha}_i^{\mathsf T}\hat{\boldsymbol{\theta}}$.}
+
+\new{For the PSF fits of this paper, $\boldsymbol{\theta}$ stands for the PSF
+parameters of one CCD, that is, the coefficients $Q$ of
+Equation~\eqref{eq:basispoly}; the fit is linear in these parameters once it is
+linearized around its solution (Equations~\ref{eq:model_counts}
+and~\ref{eq:interp_normal}). The data $y_i$ are the measurements of star $i$,
+and $\boldsymbol{\alpha}_i$ is their response to the PSF parameters; it depends
+on the star position through the interpolation basis
+$\mathbf{K}_i$ and varies smoothly with position. The second-moment residuals
+$\delta e_1$, $\delta e_2$, and $\delta T/T$ are, to first order, linear in the
+star residuals $r_i$, so they inherit the correlation properties derived
+below.}
+
+\subsection{Correlations of the residuals}
+
+\new{We are interested in the correlations of the residuals, or of the model. We
+first need
+\begin{equation}
+    \mathrm{Cov}(\hat{\boldsymbol{\theta}},\mathbf{Y}^{\mathsf T})
+        = \mathbf{C}_\theta\,\mathbf{A}^{\mathsf T}\mathbf{W}\,
+          \mathrm{Cov}(\mathbf{Y},\mathbf{Y}^{\mathsf T})
+        = \mathbf{C}_\theta\,\mathbf{A}^{\mathsf T},
+\end{equation}
+since $\mathbf{W}$ is the inverse of $\mathrm{Cov}(\mathbf{Y},\mathbf{Y}^{\mathsf T})$.
+For a datum $y_i$ that entered the fit, we thus have
+\begin{equation}
+    \mathrm{Cov}(\hat{\boldsymbol{\theta}},y_i) = \mathbf{C}_\theta\,\boldsymbol{\alpha}_i .
+    \label{eq:app_covthetay}
+\end{equation}}
+
+\new{\textit{Data that entered the fit (training).} For the correlation of the
+fit residuals at two distinct points $\mathbf{x}_i$ and $\mathbf{x}_j$, both
+used in the fit, we have
+\begin{equation}
+    \begin{aligned}
+    \mathrm{Cov}\!\left(y_i-\boldsymbol{\alpha}_i^{\mathsf T}\hat{\boldsymbol{\theta}},\,
+                        y_j-\boldsymbol{\alpha}_j^{\mathsf T}\hat{\boldsymbol{\theta}}\right)
+    &= \mathrm{Cov}(y_i,y_j)
+       - \boldsymbol{\alpha}_i^{\mathsf T}\mathrm{Cov}(\hat{\boldsymbol{\theta}},y_j)
+       - \boldsymbol{\alpha}_j^{\mathsf T}\mathrm{Cov}(\hat{\boldsymbol{\theta}},y_i)
+       + \boldsymbol{\alpha}_i^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_j \\
+    &= \mathrm{Cov}(y_i,y_j)
+       - \boldsymbol{\alpha}_i^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_j
+       - \boldsymbol{\alpha}_j^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_i
+       + \boldsymbol{\alpha}_i^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_j \\
+    &= \mathrm{Cov}(y_i,y_j)
+       - \boldsymbol{\alpha}_i^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_j .
+    \end{aligned}
+    \label{eq:app_cov_in}
+\end{equation}
+If the data are uncorrelated, the first term vanishes. For the second term, we
+can look at ``small separations'', that is, $\boldsymbol{\alpha}_j \to
+\boldsymbol{\alpha}_i$: the covariance then tends to
+$-\boldsymbol{\alpha}_i^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_i$, which is
+negative because $\mathbf{C}_\theta$ is positive definite. The limit is
+negative, but the value at zero separation (the variance of $r_i$) is obviously
+positive: the correlation function of the residuals is discontinuous at zero,
+because the correlation function of the data is itself discontinuous at zero
+for independent data.}
+
+\new{\textit{Data that did not enter the fit (validation).} If we now look at
+the correlations of the residuals of data that did not enter the fit, we have
+\begin{equation}
+    \mathrm{Cov}\!\left(y_i-\boldsymbol{\alpha}_i^{\mathsf T}\hat{\boldsymbol{\theta}},\,
+                        y_j-\boldsymbol{\alpha}_j^{\mathsf T}\hat{\boldsymbol{\theta}}\right)
+    = \mathrm{Cov}(y_i,y_j)
+      + \boldsymbol{\alpha}_i^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_j ,
+    \label{eq:app_cov_out}
+\end{equation}
+because, in this case, $\mathrm{Cov}(\hat{\boldsymbol{\theta}},y_i) = 0$. If the
+input data are independent ($\mathrm{Cov}(y_i,y_j)=0$ for $i\neq j$), the two
+correlation functions --- inside and outside the fit --- are exactly opposite to
+each other.}
+
+\new{An essential assumption of this derivation is that ``the model describes
+the data'', i.e., $E[\mathbf{Y}]=\mathbf{A}\boldsymbol{\theta}$
+(Equation~\ref{eq:app_model}). If this is not the case, other correlations add
+to the correlations of the residuals, and their sign is not known a priori.
+These unknown correlations can be determined by averaging the correlations of
+the data inside the fit and of the data outside the fit, in which the terms
+$\mp\boldsymbol{\alpha}_i^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_j$
+cancel.}
+
+\new{[TODO: author/P.~Astier to validate --- this paragraph goes beyond the
+note.] Applying the same algebra to a pair made of one datum inside the fit
+($i$) and one datum outside it ($j$), with $\mathrm{Cov}(\hat{\boldsymbol{\theta}},y_j)=0$
+and $\mathrm{Cov}(y_i,y_j)=0$, the two terms
+$-\boldsymbol{\alpha}_j^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_i$ and
+$+\boldsymbol{\alpha}_i^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_j$ cancel,
+so that the cross-correlation is expected to vanish when the model describes
+the data. Likewise, two stars on different CCDs are fit with independent
+parameter sets, so that no term of this kind arises for such pairs.}
+
+\subsection{Consequence for overtraining}
+
+\new{The term $\boldsymbol{\alpha}_i^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_j$
+is present for any linear fit: it is small when the fit is well constrained
+(small $\mathbf{C}_\theta$) and larger when it is poorly constrained, but it
+never vanishes. A negative small-scale correlation of the training residuals,
+together with a positive one of the same amplitude for the validation
+residuals, is therefore the expected behavior of a model that correctly
+describes the data, and not a signature of a model with too many degrees of
+freedom. Since the training and validation correlations differ whatever the
+fit, this difference provides no natural threshold for defining overtraining.}
