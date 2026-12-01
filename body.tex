@@ -529,9 +529,8 @@ the PSF within a CCD, not the error of the PSF model.}
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.27]{dT_all}
-        \includegraphics[scale=0.27]{heightMap_all}
-        \caption{\small TO DO}
+        \includegraphics[width=\textwidth]{dT_heightMap_all}
+        \caption{\small \new{Left: size of the stars, $T_\star-\langle T_\star\rangle_{\rm CCD}$, where the mean over each CCD is removed visit by visit (Equation~\ref{eq:moments_ccd_mean}), then averaged over all 29\,680 DP2 single visits (all bands) in bins of $\sim50\times50$ pixels. Right: height of the LSSTCam sensors measured at SLAC, with the mean height of each CCD removed. Both panels are shown in focal-plane coordinates.}}
         \label{fig:dT_vs_height}
 \end{figure*}
 
@@ -547,7 +546,7 @@ for using a fourth-order spatial interpolation in DP1 (\REF), and therefore in D
 This raises the question of why fourth order specifically, and what its physical
 justification is. To answer it, we need to zoom out (Originally descriped in technoe \REF). 
 In the left panel of Figure~\ref{fig:dT_vs_height}, we average $T$ across all single 
-visits of DP2 in superpixels of $X\times X$; on each visit, and for a given CCD, 
+visits of DP2 in superpixels of \new{$\sim50\times50$ pixels}; on each visit, and for a given CCD, 
 we first remove that CCD's average $T$ (a simple way to remove the atmospheric seeing 
 and focus on the optics). The right panel of Figure~\ref{fig:dT_vs_height} shows the height
 variation of LSSTCam measured at SLAC \REF, with the average height of
@@ -561,9 +560,8 @@ focal plane, caused by height variations of the CCD chips themselves.
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.1]{z4_FoV_11_i}
-        \includegraphics[scale=0.1]{z4_FoV_15_i}
-        \caption{\small TO DO}
+        \includegraphics[width=\textwidth]{z4_FoV_slices_i}
+        \caption{\small \new{Same quantity as the left panel of Figure~\ref{fig:dT_vs_height}, for $i$-band visits only, binned in $150\times150$ pixels (median), and restricted to visits whose median $z_4$ (measured by the corner wavefront sensors) lies within $0.0\pm0.15~\mu$m (left) and $-0.2\pm0.15~\mu$m (right). $\rho$ is the Pearson correlation coefficient between this map and the height map (right panel of Figure~\ref{fig:dT_vs_height}).}}
         \label{fig:z4_slices}
 \end{figure*}
 
@@ -582,10 +580,10 @@ the focus state of the camera. In Figure~\ref{fig:z4_slices} we reproduce the
 left panel of Figure~\ref{fig:dT_vs_height}, but now for a single filter and within
 a narrow slice of $z_4$: visits sharing a common $z_4$ should have a similar
 defocus, which lets us average over different atmospheric seeing conditions. The
-left panel shows the average $T$ in the $i$ band for $z_4 = 0 \pm 0.05~\mu$m ---
+left panel shows the average $T$ in the $i$ band for $z_4 = 0 \pm \new{0.15}~\mu$m ---
 the mean and the value targeted by the AOS system --- and it correlates with the
-height map (left panel of Figure~\ref{fig:dT_vs_height}). The right panel shows the
-average $T$ in the $i$ band for $z_4 = -0.2 \pm 0.05~\mu$m; here the correlation
+height map (\new{right} panel of Figure~\ref{fig:dT_vs_height}). The right panel shows the
+average $T$ in the $i$ band for $z_4 = -0.2 \pm \new{0.15}~\mu$m; here the correlation
 with the height map vanishes, indicating that this is close to the optimal focus
 value. In short, the height map is imprinted onto object shapes in the DP2
 dataset because the AOS target was slightly out of focus. This was corrected in
@@ -593,8 +591,8 @@ mid-December 2025.
 
 \begin{figure}
         \centering
-        \includegraphics[scale=0.2]{rho_vs_z4_per_filter}
-        \caption{\small TO DO}
+        \includegraphics[width=0.6\textwidth]{rho_vs_z4_per_filter}
+        \caption{\small \new{Correlation coefficient $\rho$ between the size of the stars ($T_\star-\langle T_\star\rangle_{\rm CCD}$, as in Figure~\ref{fig:z4_slices}) and the sensor height map, as a function of the median $z_4$ of the visits, for each band. Each point stacks the visits within a $0.3~\mu$m wide $z_4$ window; the windows are spaced by $0.05~\mu$m, so neighboring points share visits and are correlated.}}
         \label{fig:z4_sweep}
 \end{figure}
 
@@ -612,9 +610,9 @@ surface of the focal plane.
 
 \begin{figure}
         \centering
-        \includegraphics[scale=0.1]{focus_gradient_visit_2025042700505}
-        \includegraphics[scale=0.1]{focus_gradient_visit_2026010100230}
-        \caption{\small TO DO}
+        \includegraphics[width=0.65\textwidth]{focus_gradient_visit_2025042700505}\\[2pt]
+        \includegraphics[width=0.65\textwidth]{focus_gradient_visit_2026010100230}
+        \caption{\small \new{Focus gradient for two single visits: visit 2025042700505 ($r$ band, top) and visit 2026010100230 ($i$ band, bottom). Left: $z_4$ measured by the four corner wavefront sensors (values in $\mu$m; white marks the optimal $z_4=-0.2\,\mu$m); the arrow gives the direction of $\nabla z_4$ from a plane fit to the four sensors. Right: correlation coefficient $\rho$ between the star size ($T-\langle T\rangle_{\rm CCD}$) and the height map, measured per science CCD; the arrow gives the direction of $\nabla \rho$ from a plane fit to the per-CCD values. Arrows show the direction only; the amplitudes are given above each panel.}}
         \label{fig:gradient_examples}
 \end{figure}
 
@@ -645,10 +643,8 @@ different directions.
 
 \begin{figure}
         \centering
-        \includegraphics[scale=0.2]{optical_gradient_0_z4_norm_time_series}
-        \includegraphics[scale=0.2]{optical_gradient_1_rho_norm_time_series}
-        \includegraphics[scale=0.2]{optical_gradient_2_scalar_product_time_series}
-        \caption{\small TO DO}
+        \includegraphics[width=\textwidth]{optical_gradient_time_series}
+        \caption{\small \new{Time series of the focus-gradient amplitudes $|\nabla z_4|$ (top) and $|\nabla \rho|$ (middle), and of the normalized scalar product $\nabla z_4 \cdot \nabla \rho / (|\nabla z_4|\,|\nabla \rho|)$ (bottom). Small dots are individual visits; red points are means over 10-day bins, with error bars $\sigma/\sqrt{N}$.}}
         \label{fig:gradient_timeseries}
 \end{figure}
 
@@ -678,41 +674,47 @@ improve the IQ and start the LSST survey.
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.2]{secondMoment_3panel_u_150__psfmax0_snr0_noCrowded_b20}
-        \includegraphics[scale=0.2]{secondMoment_3panel_g_150__psfmax0_snr0_noCrowded_b20}
-        \includegraphics[scale=0.2]{secondMoment_3panel_r_150__psfmax0_snr0_noCrowded_b20}
-        \caption{\small TO DO}
+        \includegraphics[width=\textwidth]{secondMoment_3panel_u_150__psfmax0_snr0_noCrowded_b20}
+        \includegraphics[width=\textwidth]{secondMoment_3panel_g_150__psfmax0_snr0_noCrowded_b20}
+        \includegraphics[width=\textwidth]{secondMoment_3panel_r_150__psfmax0_snr0_noCrowded_b20}
+        \caption{\small \new{Mean PSF second-moment residuals (star $-$ PSF model) in focal-plane coordinates,
+        averaged over all visits in the $u$ (top), $g$ (middle) and $r$ (bottom) bands in superpixels of
+        150 pixels: $\delta T/T$ (left), $\delta e_1$ (middle) and $\delta e_2$ (right). All PSF candidates
+        are used (training and reserved). Stars at $|b|<20^\circ$, within $10^\circ$ of the LMC or within
+        $5^\circ$ of the SMC are excluded. CCD outlines are drawn in teal for ITL sensors and in grey for
+        E2V sensors; the bar shows $0.5^\circ$. The color scale is $\pm5\times10^{-3}$ for $\delta T/T$ and
+        $\pm2\times10^{-3}$ for $\delta e_1$ and $\delta e_2$, as in Figure~\ref{fig:skysv_3panel_ugr}.}}
         \label{fig:secondMoment_3panel_fov_all_bands_ugr}
 \end{figure*}
 
 
 \begin{figure*}
         \centering
-        \includegraphics[scale=0.2]{secondMoment_3panel_i_150__psfmax0_snr0_noCrowded_b20}
-        \includegraphics[scale=0.2]{secondMoment_3panel_z_150__psfmax0_snr0_noCrowded_b20}
-        \includegraphics[scale=0.2]{secondMoment_3panel_y_150__psfmax0_snr0_noCrowded_b20}
-        \caption{\small TO DO}
+        \includegraphics[width=\textwidth]{secondMoment_3panel_i_150__psfmax0_snr0_noCrowded_b20}
+        \includegraphics[width=\textwidth]{secondMoment_3panel_z_150__psfmax0_snr0_noCrowded_b20}
+        \includegraphics[width=\textwidth]{secondMoment_3panel_y_150__psfmax0_snr0_noCrowded_b20}
+        \caption{\small \new{Same as Figure~\ref{fig:secondMoment_3panel_fov_all_bands_ugr}, for the $i$ (top), $z$ (middle) and $y$ (bottom) bands.}}
         \label{fig:secondMoment_3panel_fov_all_bands_izy}
 \end{figure*}
 
 \begin{figure}
     \centering
-    \includegraphics[scale=0.39]{i_band_2026010600053_158}
-    \caption{\small TO DO}
+    \includegraphics[width=\textwidth]{i_band_2026010600053_158}
+    \caption{\small \new{Detector R34\_S12 (158), visit 2026010600053, $i$ band, in focal-plane coordinates. From left to right: flat field, post-ISR image and preliminary (background-subtracted) visit image, in 150-pixel bins (median per bin for the images), and $\langle\delta T/T\rangle$ averaged over all $i$-band visits. The image color scales are centered (white) on the median of each panel.}}
     \label{fig:image_ring_ccd}
 \end{figure}
 
 \begin{figure}
     \centering
-    \includegraphics[scale=0.39]{g_band_2026010600045_103}
-    \caption{\small TO DO}
+    \includegraphics[width=\textwidth]{g_band_2026010600045_103}
+    \caption{\small \new{Detector R23\_S11 (103), visit 2026010600045, $g$ band, in focal-plane coordinates. From left to right: flat field, post-ISR image and preliminary (background-subtracted) visit image, in 80-pixel bins (median per bin for the images), and $\langle\delta T/T\rangle$ averaged over all $g$-band visits. The image color scales are centered (white) on the median of each panel.}}
     \label{fig:image_annealing}
 \end{figure}
 
 \begin{figure}
     \centering
-    \includegraphics[scale=0.39]{y_band_2026010600097_45}
-    \caption{\small TO DO}
+    \includegraphics[width=\textwidth]{y_band_2026010600054_98}
+    \caption{\small \new{Detector R22\_S22 (98), visit 2026010600054, $y$ band, in focal-plane coordinates. From left to right: flat field, post-ISR image and preliminary (background-subtracted) visit image, in 80-pixel bins (median per bin for the images), and $\langle\delta T/T\rangle$ averaged over all $y$-band visits. The image color scales are centered (white) on the median of each panel.}}
     \label{fig:image_fringing}
 \end{figure}
 
@@ -724,7 +726,7 @@ shows the average of $dT/T$, $de_1$, and $de_2$ in focal-plane coordinates, in
 superpixels of $150\times150$ pixels, for each band. Visits with a high stellar
 density are excluded from the computation of the average PSF second-moment
 residuals, in order to avoid the background-subtraction problems discussed in
-Section~\ref{sec:psf_sky_coord}. Specifically, all visits within $10^\circ$ of
+Section~\ref{sec:psf_sky_coord}. Specifically, all \new{stars [was: visits; the cut is applied per star in the code]} within $10^\circ$ of
 the LMC, within $5^\circ$ of the SMC, or at Galactic latitude $|b| < 20^\circ$
 are excluded from Figure~\ref{fig:secondMoment_3panel_fov_all_bands_ugr} 
 and Figure~\ref{fig:secondMoment_3panel_fov_all_bands_izy}. Each band
@@ -770,8 +772,8 @@ Discussion (Section~\ref{sec:discussion}).
 
 \begin{figure}
     \centering
-    \includegraphics[scale=0.7]{dT_T_vs_max_flux_psf_42_Astier23Test_PSFEx_achromatic}
-    \caption{\small TO DO}
+    \includegraphics[width=0.75\textwidth]{dT_T_vs_max_flux_psf_42_Astier23Test_PSFEx_achromatic}
+    \caption{\small \new{Mean PSF size residual $\langle \delta T/T\rangle$ as a function of the peak PSF pixel value, for the same $r$-band raw images of CCD~42 (E2V) processed without BF correction (grey), with the Coulton18 correction used for DP1 (red), and with the Astier23 electrostatic correction adopted for DP2 (black); PSF modeled with PSFEx and moments measured with HSM. Top: number of stars per bin.}}
     \label{fig:BF_PSF}
 \end{figure}
 
@@ -791,15 +793,15 @@ appears to over-correct. To confirm that this was indeed a BF effect, a third
 correction was applied following the methodology of Astier23 \REF, which is
 based on an electrostatic model rather than the empirical correction of
 Coulton18 \REF; the result is also shown in Figure~\ref{fig:BF_PSF}. Because
-this correction flattens the PSF dependence on flux, we conclude that the
+this correction flattens the PSF dependence on flux \new{[TODO: in the redone figure the Astier23 curve still rises from $\approx0.001$ to $\approx0.005$ between 7.5k and 100k e$^-$; ``strongly reduces'' may be more accurate]}, we conclude that the
 brighter-thinner behavior originally observed was due to an over-correction of
 the BF effect. Since it provides a faster and better solution, it was adopted as
 the default method for DP2.
 
 \begin{figure}
     \centering
-    \includegraphics[scale=0.3]{SNR_vs_dT_T_ugrizy_noCrowded}
-    \caption{\small TO DO}
+    \includegraphics[width=0.75\textwidth]{SNR_vs_dT_T_ugrizy_noCrowded}
+    \caption{\small \new{Mean PSF size residual $\langle \delta T/T\rangle$ as a function of SNR for all PSF candidates in all bands, restricted to $|b|>20^\circ$ and away from the Magellanic Clouds. Green bands show the 0.4\% requirement and the 0.1\% goal. Top: number of stars per SNR bin.}}
     \label{fig:SNR_PSF}
 \end{figure}
 
@@ -808,7 +810,7 @@ the PSF residuals. In Figure~\ref{fig:SNR_PSF} we show the PSF second-moment
 residuals as a function of the signal-to-noise ratio (SNR) across all bands,
 after excluding low-Galactic-latitude fields (keeping only $|b| > 20^\circ$). No
 residual trend is seen, indicating no problem related to CCD physics and no
-background problem in the high-latitude fields.
+background problem in the high-latitude fields. \new{[TODO: the redone figure shows a trend: $\langle\delta T/T\rangle$ goes from $-4.8\times10^{-3}$ at SNR$\,\approx40$ to $\approx0$ at SNR$\,\approx140$ and $+1.8\times10^{-3}$ at SNR$\,=1000$, outside the 0.1\% goal above SNR$\,\approx300$; only $\delta T/T$ is plotted, not all second moments. Rephrase.]}
 
 
 \subsection{Chromaticity of the PSF}\label{sec:chromaticity}
@@ -1069,8 +1071,9 @@ e_{\rm PSF}$ and $\delta T/T = (T_\star - T_{\rm PSF})/T_\star$.}
 reserved, i.e., withheld from the Piff fit, so that the model can be validated
 on stars it was not trained on (Section~\ref{sec:piff_stars}). We split the PSF stars into training stars
 (used in the fit and not reserved) and reserved stars (reserved and not used),
-and compute the correlations separately for training $\times$ training,
-reserved $\times$ reserved, and training $\times$ reserved pairs. Only pairs of
+and compute the correlations separately for training $\times$ training and
+reserved $\times$ reserved pairs (we also computed training $\times$ reserved
+pairs, which we discuss below but do not show). Only pairs of
 stars from the same visit enter the correlations. We apply the same
 crowded-field cut as for the rest of the paper ($|b| > 25^\circ$, and more than
 $10^\circ$ and $5^\circ$ away from the centers of the LMC and the SMC,
@@ -1086,17 +1089,18 @@ visits. They are shown in Figure~\ref{fig:rhosv_xi}.}
     \includegraphics[width=\textwidth]{rho_sv_train_reserved_riz}
     \caption{\small \new{Correlation functions of the single-visit PSF model
     residuals in the $riz$ bands, as a function of the separation $\theta$, for
-    training $\times$ training (coral), reserved $\times$ reserved (teal), and
-    training $\times$ reserved (gold) pairs of PSF stars from the same visit.
-    Left: $\xi_+(\theta)=\langle \delta e;\delta e\rangle$. Right:
-    $\xi(\theta)=\langle \delta T/T;\delta T/T\rangle$. The vertical axis is
-    logarithmic on both sides of a linear region around zero. The dotted
-    vertical line marks the side of an LSSTCam CCD (13.3~arcmin). Error bars
-    are jackknife estimates over 50 groups of visits.}}
+    training $\times$ training (coral) and reserved $\times$ reserved (teal) pairs
+    of PSF stars from the same visit. Left: $\xi_+(\theta)=\langle \delta e;\delta e\rangle$.
+    Right: $\xi(\theta)=\langle \delta T/T;\delta T/T\rangle$. The vertical axis is
+    logarithmic on both sides of a linear region around zero. The grey band marks
+    the size of an LSSTCam CCD (13.3--13.7~arcmin, depending on the side and the
+    sensor vendor), and the dash-dotted line the diameter of the focal plane
+    (3.5$^\circ$, the diameter of a disk with the same area as the 189 science
+    sensors). Error bars are jackknife estimates over 50 groups of visits.}}
     \label{fig:rhosv_xi}
 \end{figure*}
 
-\new{Above the size of a CCD ($\theta \gtrsim 15$~arcmin), the three pair
+\new{Above the size of a CCD ($\theta \gtrsim 15$~arcmin), the two pair
 combinations agree: $\langle \delta e;\delta e\rangle$ is about
 $10^{-7}$ and slowly decreases with separation, and
 $\langle \delta T/T;\delta T/T\rangle$ is about $2$--$3\times10^{-6}$. Below
@@ -1107,10 +1111,9 @@ $10^{-4}$ at the smallest separations, whereas the training $\times$ training
 correlation is much smaller at $\theta \lesssim 0.4$~arcmin and becomes
 negative between about 0.5 and 4~arcmin, with a minimum of about
 $-1.6\times10^{-5}$ near 2~arcmin. The training $\times$ reserved correlation
-lies between the two: it is positive below about 2~arcmin and negative between
+(not shown) lies between the two: it is positive below about 2~arcmin and negative between
 about 2 and 4~arcmin. The size residuals follow the same ordering --- reserved
-$\times$ reserved above training $\times$ reserved, itself above training
-$\times$ training --- but with a lower signal-to-noise ratio, and they remain
+$\times$ reserved above training $\times$ training --- but with a lower signal-to-noise ratio, and they remain
 positive at all separations. The sharp drop of all correlations at the CCD
 scale reflects the fact that each CCD has its own PSF model
 (Equation~\ref{eq:basispoly}), so that two stars on different CCDs share no
@@ -1133,7 +1136,7 @@ positive at small separation. A pair made of one training and one reserved star
 carries neither fit term, and is expected to measure this common contribution
 alone [TODO: this last point is derived in the appendix but is not in the
 original note; to be validated]. Indeed, below 1~arcmin the training $\times$
-reserved correlation of $\langle \delta e;\delta e\rangle$ is within about 20\%
+reserved correlation (not shown) of $\langle \delta e;\delta e\rangle$ is within about 20\%
 of the average of the training $\times$ training and reserved $\times$ reserved
 correlations, and it changes sign together with this average around 2~arcmin.
 The half-difference between the reserved and training correlations, which
@@ -1166,28 +1169,28 @@ single visits.}
 
 \begin{figure*}
         \centering
-        \includegraphics[width=0.32\textwidth]{coadd_sky_3panel_u_reserved}
-        \includegraphics[width=0.32\textwidth]{coadd_sky_3panel_g_reserved}
-        \includegraphics[width=0.32\textwidth]{coadd_sky_3panel_r_reserved}
-        \caption{\small \new{Average deep-coadd PSF second-moment residuals, star minus cell PSF, on
-        the sky for the $u$, $g$, and $r$ bands (left to right). In each column, the panels show,
-        from top to bottom, $\delta T/T$, $\delta e_1$, and $\delta e_2$ (in units of $10^{-3}$),
-        averaged over the reserved stars in HEALPix pixels of $0.84~\mathrm{deg}^2$
-        ($N_{\rm side}=64$); pixels with fewer than 10 stars are left empty. The color scales are
-        the same as for the single-visit sky maps of Section~\ref{sec:psf_sky_coord}, and values
-        outside the range are saturated. The dashed lines mark the crowded-field cut used for the
-        focal-plane maps ($|b| = 20^\circ$ and $10^\circ$ around the LMC); no cut is applied
-        here.}}
+        \includegraphics[width=\textwidth]{coadd_sky_3panel_u_reserved}
+        \includegraphics[width=\textwidth]{coadd_sky_3panel_g_reserved}
+        \includegraphics[width=\textwidth]{coadd_sky_3panel_r_reserved}
+        \caption{\small \new{Average deep-coadd PSF second-moment residuals of reserved stars, star
+        minus cell PSF, on the sky, for the $u$ (top), $g$ (middle), and $r$ (bottom) bands. From
+        left to right: $\delta T/T$, $\delta e_1$, and $\delta e_2$, averaged in HEALPix pixels of
+        $0.84~\mathrm{deg}^2$ ($N_{\rm side}=64$); pixels with fewer than 10 stars are left empty.
+        The projection, the color scales, and the dashed lines are the same as for the single-visit
+        sky maps of Figure~\ref{fig:skysv_3panel_ugr}, which are displayed at the same resolution,
+        and values outside the range are saturated. The dashed lines mark the crowded-field cut
+        used for the focal-plane maps ($|b| = 20^\circ$, and circles of $10^\circ$ and $5^\circ$
+        radius around the LMC and the SMC); no cut is applied here.}}
         \label{fig:skycoadd_sky_3panel_ugr}
 \end{figure*}
 
 \begin{figure*}
         \centering
-        \includegraphics[width=0.32\textwidth]{coadd_sky_3panel_i_reserved}
-        \includegraphics[width=0.32\textwidth]{coadd_sky_3panel_z_reserved}
-        \includegraphics[width=0.32\textwidth]{coadd_sky_3panel_y_reserved}
-        \caption{\small \new{Same as Figure~\ref{fig:skycoadd_sky_3panel_ugr}, for the $i$, $z$,
-        and $y$ bands.}}
+        \includegraphics[width=\textwidth]{coadd_sky_3panel_i_reserved}
+        \includegraphics[width=\textwidth]{coadd_sky_3panel_z_reserved}
+        \includegraphics[width=\textwidth]{coadd_sky_3panel_y_reserved}
+        \caption{\small \new{Same as Figure~\ref{fig:skycoadd_sky_3panel_ugr}, for the $i$ (top),
+        $z$ (middle), and $y$ (bottom) bands.}}
         \label{fig:skycoadd_sky_3panel_izy}
 \end{figure*}
 
@@ -1220,10 +1223,12 @@ systematically larger than the coadd PSF in the $g$, $r$, $i$, $z$, and $y$ band
 $\delta T/T$ between $6.7\times10^{-3}$ ($g$) and $1.8\times10^{-2}$ ($z$), and the ellipticity
 residuals scatter well beyond the color range in both directions. The $u$ band is the exception,
 with a median $\delta T/T$ of $-0.6\times10^{-3}$ at low Galactic latitude. As in single visits,
-these features are fixed on the sky and concentrated at low Galactic latitude, which is
-consistent with the background-subtraction problems in crowded fields discussed in
-Section~\ref{sec:psf_sky_coord} rather than with a problem in the coadd PSF construction itself. [TODO: check that the amplitude and sign of the
-low-latitude excess match the single-visit maps.]}
+these features are fixed on the sky and concentrated at low Galactic latitude. However, the
+sign is opposite: in single visits the stars are smaller than the PSF model in crowded fields
+($\delta T/T<0$, Section~\ref{sec:psf_sky_coord}), whereas on the coadd they are larger.
+[TODO: the origin of this sign flip is not understood (blending on the deeper coadd? different
+moment algorithm for the coadd object table?); the attribution to background subtraction should
+be revisited before it is stated.]}
 
 \new{The comparison with the focal-plane maps of
 Figures~\ref{fig:secondMoment_3panel_fov_all_bands_ugr}
@@ -1269,25 +1274,30 @@ uncertainties are estimated by jackknife resampling over 50 patches on the sky.}
         \caption{\small \new{Correlation functions of the PSF residuals measured on the DP2 deep
         coadds, combining the $r$, $i$, and $z$ bands. Left: $\xi_+(\theta) = \langle \delta e ;
         \delta e \rangle$; right: $\xi(\theta) = \langle \delta T/T ; \delta T/T \rangle$, for
-        training $\times$ training, reserved $\times$ reserved, and training $\times$ reserved
-        star pairs. The vertical dotted line marks the size of a coadd cell ($150$ pixels, i.e.\
-        $0.5$~arcmin), within which the coadd PSF is constant. The $y$ axis is linear between
+        training $\times$ training (coral) and reserved $\times$ reserved (teal) star pairs. The
+        vertical dotted line marks the size of a coadd cell ($150$ pixels, i.e.\ $0.5$~arcmin),
+        within which the coadd PSF is constant; the grey band marks the size of an LSSTCam CCD
+        (13.3--13.7~arcmin) and the dash-dotted line the diameter of the focal plane (3.5$^\circ$).
+        Axes are the same as in Figure~\ref{fig:rhosv_xi}: the $y$ axis is linear between
         $-10^{-8}$ and $10^{-8}$ (left) and between $-10^{-7}$ and $10^{-7}$ (right), and
         logarithmic beyond. Errors are jackknife estimates over 50 sky patches.}}
         \label{fig:rhocoadd_xi}
 \end{figure*}
 
 \new{The results are shown in Figure~\ref{fig:rhocoadd_xi}. The main difference from the
-single-visit case is that the training $\times$ reserved correlation is no longer negative at
-small scales: for both $\langle \delta e ; \delta e \rangle$ and $\langle \delta T/T ; \delta
-T/T \rangle$ it is positive at all separations, and it lies between the training $\times$
-training and the reserved $\times$ reserved correlations. The signature of overtraining
-described in Appendix~\ref{app:overtraining} therefore disappears at the coadd level. Above
-$\theta \simeq 4$~arcmin, the three combinations agree within their uncertainties. Below this
+single-visit case (Figure~\ref{fig:rhosv_xi}) is that the training $\times$ training correlation
+of $\langle \delta e ; \delta e \rangle$ is no longer strongly negative at small scales: it is
+positive below about 2~arcmin, apart from a small dip of about $-1.6\times10^{-7}$ near
+3~arcmin (discussed below), compared with a minimum of about $-1.6\times10^{-5}$ near 2~arcmin
+in single visits. The training $\times$ reserved correlation (not shown) is positive at all
+separations for both $\langle \delta e ; \delta e \rangle$ and $\langle \delta T/T ; \delta
+T/T \rangle$, and lies between the two plotted curves. The signature of overtraining
+described in Appendix~\ref{app:overtraining} therefore largely disappears at the coadd level. Above
+$\theta \simeq 4$~arcmin, the training and reserved correlations agree within their uncertainties. Below this
 scale, the residuals of the reserved stars are more strongly correlated than those of the
 training stars; at $\theta \simeq 1$~arcmin, for instance, $\langle \delta e ; \delta e
 \rangle$ is about $1.4\times10^{-6}$, $3.0\times10^{-6}$, and $4.5\times10^{-6}$ for training
-$\times$ training, training $\times$ reserved, and reserved $\times$ reserved pairs,
+$\times$ training, training $\times$ reserved (not shown), and reserved $\times$ reserved pairs,
 respectively. This ordering indicates that part of the small-scale residual signal is still
 absorbed by the single-visit fits for the training stars, and that the reserved stars give the
 more faithful estimate of the coadd PSF errors on these scales.}
@@ -1303,7 +1313,7 @@ single-visit model evaluated where the star was fit. Second, the cell PSF is a w
 over many visits, each with its own PSF model [TODO: a given star has the same training/reserved status in every visit, since the reserved stars are drawn per band with a fixed seed (Section~\ref{sec:piff_stars}); the argument should rest on the dithering and averaging, not on different star sets], and the coadd
 measurement of a given star is itself an average over those visits. The coadd star residuals are
 therefore no longer correlated with the model through a single fit in the same way, and the
-negative training $\times$ reserved correlation seen in single visits is washed out.}
+negative small-scale correlation of the training residuals seen in single visits is washed out.}
 
 \new{[TODO: author to check.] The training $\times$ training correlation of $\delta e$ still
 shows a negative dip between about $2$ and $4$~arcmin, which is clearer in the individual bands
@@ -1311,7 +1321,7 @@ than in the $riz$ combination. Its most negative values are $(-1.1 \pm 0.5)\time
 $\theta \simeq 2.3$~arcmin in $r$, and $(-0.9 \pm 0.4)\times10^{-6}$ and $(-0.9 \pm
 0.2)\times10^{-6}$ at $\theta \simeq 3$~arcmin in $i$ and $z$, respectively. No corresponding
 negative signal is seen in the reserved $\times$ reserved correlation, nor, at a significant
-level, in the training $\times$ reserved correlation. Its origin is not yet understood; it may be
+level, in the training $\times$ reserved correlation (not shown). Its origin is not yet understood; it may be
 a residual of the single-visit fit that survives the coadd averaging for the training stars
 only.}
 
