@@ -40,18 +40,19 @@ The Piff model has two parts. The image of the PSF at a given position is a grid
 called \texttt{PixelGrid}. Each of these values varies across the CCD as a polynomial function of the position,
 through the \texttt{BasisPolynomial} interpolation. Both parts are fit together on all the stars of the
 CCD. The Dark Energy Survey (DES) used the same two-part scheme, and we adopt the notation of
-\citet{2021MNRAS.501.1282J} and \citet{2025OJAp....8E..26S}. [NOTE TO AGENT: need to say also DES Y6 has a chromatic 
-version of the PSF that we did not enable for DP2 but we discuss it in the relevent section]. 
+\citet{2021MNRAS.501.1282J} and \citet{2025OJAp....8E..26S}. 
 
 A first difference with DES is the coordinate system. In the DES Year~3 analysis \citep{2021MNRAS.501.1282J}, the model was
 built in sky coordinates, so that detector distortions such as tree rings were absorbed into the world
 coordinate system (WCS). For DP2 we work directly in pixel coordinates $(x,y)$. The tree rings of
-LSSTCam are smaller, and they were not yet included in the WCS when DP2 was processed.
+LSSTCam are smaller, and they were not yet included in the WCS when DP2 was processed. [NOTE TO AGENT: 
+need to says that DES Y6 is doing a chroamtic PSF and we did not enabled it for DP2 but we are discussing chromaticity of the PSF 
+in the relevent sections].
 
 \subsection{Star selection, training and reserved stars}\label{sec:piff_stars}
 
 The model is fit on bright, isolated stars. They are taken from a catalog of isolated stars, built by
-associating the sources of all the visits that cover the same part of the sky \REF. A source of this
+associating the sources of all the visits that cover the same part of the sky. A source of this
 catalog is unresolved, is not blended, and has no other star within $2''$. On each CCD, we keep the
 isolated stars with a signal-to-noise ratio (SNR) between 50 and 1000, measured with a
 Gaussian-weighted flux. We also require clean pixels: no saturation, no cosmic ray, no bad or
@@ -61,9 +62,10 @@ in a stamp of $27\times27$ pixels. Section~\ref{sec:stargal} tests the purity of
 Not all the PSF stars take part in the fit. We reserve 10\% of them: Piff never receives these stars,
 and we use them to validate the model. They are drawn at random, once per band, in the catalog of
 isolated stars. A given star is therefore reserved in all the visits of that band. Among the other
-stars, Piff receives at most 300 per CCD, drawn at random when the CCD has more. Some of them are
+stars, Piff receives at most 300 per CCD, drawn at random when the CCD has more [NOTE TO AGENT: says this is for computing reason]. Some of them are
 rejected as outliers during the fit (Section~\ref{sec:piff_fit}). The training stars are the stars
-that remain in the fit at its end.
+that remain in the fit at its end. [NOTE TO AGENT: When I read, this is not clear that the 10\% are from the 300 or from the full sample. you can check in pipetask and meas_extension_piff, but 
+10\% from the top of my head is what is coming from the catalog, and then it is fed to Piff and there is filter at 300 put on top]
 
 \subsection{The \texttt{PixelGrid} model}
 
@@ -93,14 +95,16 @@ the centers of the CCD pixels, without any further convolution by the pixel resp
 therefore describe the effective PSF, that is, the PSF already convolved with the pixel.
 
 Consider a star $i$ of flux $f_i$ at position $(x_i,y_i)$. In pixel $\alpha$ of its stamp, centered
-at $(x_\alpha,y_\alpha)$, the model predicts $\hat{d}_{i\alpha} = f_i\,I(x_\alpha-x_i,\,y_\alpha-y_i)$
+at $(x_\alpha,y_\alpha)$, the model predicts $\hat{d}_{i\alpha} = f_i\,I(x_\alpha-x_i,\,y_\alpha-y_i)$ [NOTE TO AGENT: you should avoid equation in text].
 counts. We compare this prediction with the background-subtracted counts $d_{i\alpha}$ through
 \begin{equation}
     \chi_i^2 = w_i \sum_{\alpha} \left(d_{i\alpha} - \hat{d}_{i\alpha}\right)^2,
     \label{eq:chi2_star}
 \end{equation}
-where the sum runs over the pixels of the stamp that fall on the grid and are not masked. The weight $w_i$ is
-the same for all the pixels of a stamp; we come back to it in Section~\ref{sec:piff_fit}. Piff can fit
+where the sum runs over the pixels of the stamp that fall on the grid and are not masked [NOTE TO AGENT: on the background substracted part, 
+I mean it looks like we are doing the background substraction when I read this where the image are already background subtracted and there is no background subtraction in piff ok?]. 
+The weight $w_i$ is the same for all the pixels of a stamp [NOTE TO AGENT: Can you go check in meas_extensions_piff if this is correct this info? I thought it was taking the inverse vairance map but I can be wrong]; 
+ewe come back to it in Section~\ref{sec:piff_fit}. Piff can fit
 the centroid of each star and recenter the model, as was done for DES Year~3. For DP2 this option is
 off: $(x_i,y_i)$ is the centroid measured earlier in the processing, and it stays fixed. The model is
 therefore not forced to be centered. Any offset between the true center of a star and its measured
@@ -119,7 +123,7 @@ least-squares solution of the design equation
 \end{equation}
 The matrix $\mathbf{A}_i$ has one row per pixel of the stamp and one column per grid value, and
 $\mathbf{b}_i$ holds the weighted residuals of the current model. This equation is never solved for
-one star alone: the next step ties the grid values of all the stars together.
+one star alone: the next step ties the grid values of all the stars together. [NOTE TO AGENT: Smooth the transition with the interpolation accross the CCD].
 
 \subsection{Interpolation across the CCD}
 
@@ -129,12 +133,13 @@ The PSF changes across the CCD, so the grid values must depend on the position. 
     p_{ik} = \sum_{m=1}^{N_{\rm b}} Q_{km}\, K_{im}.
     \label{eq:basispoly}
 \end{equation}
-The basis vector $\mathbf{K}_i$ contains the monomials $x_i^a\,y_i^b$ with $a+b\leq\ell$,
+The basis vector $\mathbf{K}_i$ contains the monomials $x_i^a\,y_i^b$ with $a+b\leq\ell$ [NOTE TO AGENT: what is $\ell$? the order of the interpolation? at this moment I don't know when I read it. ],
 evaluated at the pixel coordinates of the star on the CCD. The matrix $\mathbf{Q}$ holds the
 coefficients and is the same for all the stars of the CCD. For DP2 the order is $\ell=4$, which gives
-$N_{\rm b}=15$ terms. The exception is the $u$ band, where fewer stars are available: there the order
+$N_{\rm b}=15$ terms [NOTE TO AGENT: what is $N_{\rm b}$ ?, you did not introduce this terms? Basically you want to explain the minimum number of stars to constrain the polynomial function and this is not clear by reading the text]. 
+The exception is the $u$ band, where fewer stars are available: there the order
 is 2, with 6 terms. A color term can be added to this basis to follow the chromatic dependence of the
-PSF (Section~\ref{sec:chromaticity}). The DP2 model has none.
+PSF and will be discussed in Section~\ref{sec:chromaticity}.
 
 With this expansion, a change $\delta\mathbf{Q}$ of the coefficients moves the grid values of star $i$
 by $\delta\mathbf{Q}\,\mathbf{K}_i$, and its design equation becomes
@@ -148,7 +153,7 @@ intermediate set of grid values per star. Fitting the coefficients directly keep
 individual stars are noisy or degenerate. The price is the size of the system: with 625 grid values and 15 terms, it has
 9375 unknowns per CCD. Building and solving it was one of the slowest steps of the pipeline. For DP2
 the solution is computed by a dedicated C++ solver based on the Eigen library, which is much faster
-than the original Python implementation.
+than the original Python implementation and is available in Piff. 
 
 \subsection{Fit, pixel weights, and outlier rejection}\label{sec:piff_fit}
 
@@ -159,7 +164,7 @@ The iterations stop when no star is rejected and the total $\chi^2$ no longer de
 significantly, or after 15 iterations. Two properties of this fit matter for the tests of
 Section~\ref{sec:stargal_outliers}: the pixel weights and the outlier rule.
 
-The weight $w_i$ of Equation~\eqref{eq:chi2_star} is a constant for each stamp. It is the inverse of
+The weight $w_i$ of Equation~\eqref{eq:chi2_star} is a constant for each stamp [NOTE TO AGENT: it varry accross the stamp right ? When I read it it looks this is not a function of pixel position but I can be wrong, go check in meas_extension_piff.]. It is the inverse of
 the background variance, that is, the variance of a pixel that receives no signal from the star. It
 contains no Poisson term from the star itself. In addition, the weights of bright stars are scaled down, so that their
 SNR computed with these weights does not exceed 200. We call this limit the weight floor. It acts as a
@@ -170,11 +175,12 @@ threshold, which depends on its number of degrees of freedom. This threshold is 
 distribution exceeds with the probability of a $4\sigma$ Gaussian deviation. When the reduced
 $\chi^2$ of all the stars together is larger than one, the threshold is multiplied by it. At most
 5\% of the stars are removed per iteration, starting with those that exceed their threshold the most.
-We call this the $\chi^2$ rule.
+We call this the $\chi^2$ rule. [NOTE TO AGENT: where do you find this information ? is it based on DP2 or is it based on what DES says? 
+Does that match the discussion on outlier from this text?]
 
 Table~\ref{tab:piff_config} summarizes the settings of the DP2 model. The result is one PSF model per
 CCD and per visit, which can be evaluated at any position on that CCD. These models are also the
-building blocks of the PSF of the coadds, which we describe next.
+building blocks of the PSF of the coadds, which we describe next. [NOTE TO AGENT: it should go to annexes, and here just says the config is in annexes.]
 
 \begin{table}[ht]
 \centering
@@ -219,7 +225,7 @@ evaluated at the center of the cell and built in three steps.
 
 First, the single-visit PSF model of each contributing CCD is evaluated at the cell center. To do so,
 the cell center is mapped from sky coordinates to the pixel coordinates of the visit with the world
-coordinate system (WCS) of the CCD. This gives one PSF stamp per CCD, in the native pixel frame of
+coordinate system (WCS) [NOTE TO AGENT: you aleady introduce WCS earlier no ?] of the CCD. This gives one PSF stamp per CCD, in the native pixel frame of
 the visit.
 
 Second, each stamp is resampled from the visit WCS to the coadd WCS, with the same Lanczos kernel
@@ -303,15 +309,16 @@ We then average these quantities over the visits. The subtraction removes most o
 seeing, which changes from visit to visit. What remains is the fixed pattern within each CCD,
 imprinted by the optics and by the geometry of the CCDs. These quantities describe how the PSF
 varies within a CCD, not how well the model reproduces it. We start the characterization of the
-single-visit PSF with them.
+single-visit PSF with them. [NOTE TO AGENT: Can we explain this in the section that is concerned in section 4.1 and I am 
+just looking at T not at ellipticity so I am using only 1 quantity over the 3 quantity]
 
 \section{Single-visit PSF characterization}\label{sec:sv_char}
 
 We now characterize the single-visit PSF, in two steps. We first look at the PSF itself, and show
-how the height of the CCDs shapes it (Section~\ref{sec:psf_height}). All the other tests concern the
+how the height of the CCDs can be directly seen in the PSF (Section~\ref{sec:psf_height}). All the other tests concern the
 residuals of the model. We average them in the focal plane (Section~\ref{sec:fov}). We then examine
-what the PSF star sample contains (Section~\ref{sec:stargal}) and what the outlier rejection of the
-fit removes (Section~\ref{sec:stargal_outliers}), because the test against flux that follows depends on both. We then follow the residuals as a
+what the PSF star sample contains or not non isolated point source (Section~\ref{sec:stargal}) and what the outlier rejection of the
+fit removes (Section~\ref{sec:stargal_outliers}). We then follow the residuals as a
 function of flux (Section~\ref{sec:flux}), of color
 (Section~\ref{sec:chromaticity}), and of position on the sky (Section~\ref{sec:psf_sky_coord}).
 Finally, we measure their spatial correlations (Section~\ref{sec:rhosv}).
@@ -322,7 +329,6 @@ Before we test how well the model reproduces the PSF, we look at the PSF itself.
 analysis asks what sets the spatial variation of the PSF inside a CCD. The answer motivates most of
 the technical choices made for DP2, in particular the order of the spatial interpolation on each
 CCD. This analysis was first described in a technote \REF.
-
 While the Rubin Observatory was still in commissioning, one of the first things to stand out was
 that the spatial variation of the PSF appeared to be dominated by the optics. Another was that the
 ``blob'' pattern seen in Data Preview~1 (DP1) with the Commissioning Camera was still present in
@@ -566,32 +572,45 @@ Overall, all the remaining features are related, in one way or another, to backg
 Section~\ref{sec:discussion} discusses paths forward to improve it. These averages, like all the
 tests that follow, rest on the PSF stars. The next section therefore looks at what these stars are.
 
+[NOTE TO AGENT: something I wanted to add another analysis and require maybe some more analysis at s3df. If I take the de2 for ITL sensor (lets pick R02_S10, detector 12)
+I think it match the astrometry pattern from RTN-129 (figure 18). So basially go at s3df on dp2_psf and redo just for detector 12 the de2 plot. But can we imagine having the same resolution 
+as in astrometry by including object with same SNR range as in RTN129 and apply a selection in T*/TPSF to stay in the stellar locus?. For the astrometry plot can you pull the R02_S10 
+(look at /sdf/home/l/leget/rubin-user/lsst_dev/tickets/DM-55875_Gomes25_GP) and compute its divergence also ?. Once the analysis is done bring all the plot here put it in the section
+but don't write anything, I'll do the pitch once I see the plot.]
+
 \subsection{Purity of the PSF star sample}\label{sec:stargal}
+
+[RESTART HERE]
 
 How pure is the PSF star sample? The question matters because a galaxy, or a blend of two objects, is
 larger than the PSF: if it enters the fit, it makes the model too large. The Year~3 analysis of the
-Dark Energy Survey \citep[DES;][their Section~6.5]{2021MNRAS.501.1282J} tested the purity of its PSF
+Dark Energy Survey \citep[DES;][their Section~6.5]{2021MNRAS.501.1282J} [NOTE TO AGENT: is it usefull information, and why not cite also DES Y6, 
+I mean what is the point to cite their section 6.5, Also I think this is not the first time you cite DES] 
+tested the purity of its PSF
 stars with the size--magnitude diagram and with near-infrared colors, which separate stars from
 galaxies. In nearly
 all its exposures, fewer than 3\% of the PSF stars were color outliers, which bounded the bias on the
 PSF size to $1.5\times10^{-3}$. We repeat this test in the COSMOS field, with two independent
-classifications: morphology from the \textit{Hubble Space Telescope} (HST) and deep near-infrared
-photometry from UltraVISTA \REF.
+classifications: morphology from the \textit{Hubble Space Telescope} (HST) [NOTE TO AGENT: you already introduce this no?] and deep near-infrared
+photometry from UltraVISTA \REF [NOTE TO AGENT: what would be the best ref for this?].
 
 The test is needed because the star selection is loose in size
 (Section~\ref{sec:piff_stars}). The only step that separates stars from galaxies keeps a
 source when its size is close to that of the first-pass PSF model. For the visits used here, sources
 up to 11\%--14\% larger than this model are accepted, and no size cut is applied afterwards: a tail
 of oversized objects is possible. The reserved stars never enter the fit, so they measure the purity
-of the selection alone. The training stars have also passed the outlier rejection of the fit.
+of the selection alone. The training stars have also passed the outlier rejection of the fit. 
+[NOTE TO AGENT: I don't think this paragraph is needed no, just describe the following of the analysis]
 
 We use 20 visits centered on COSMOS, five in each of four bands ($griz$). For each PSF star, we
 compute the ratio $T_\star/T_{\rm PSF}$ of its size to the size of the PSF model at its position
-(Section~\ref{sec:moments}). We match the star to the HST catalog of COSMOS \REF, which classifies
-each source as a star or a galaxy from its morphology \REF. Because the pipeline requires
+(Section~\ref{sec:moments}) [NOTE TO AGENT: you already introduce everything earlier, you don't need to re-introduce something you already introduce]. 
+We match the star to the HST catalog of COSMOS \REF, which classifies
+each source as a star or a galaxy from its morphology \REF [NOTE TO AGENT: just one ref at the end of this sentence and which one it should be ?]. Because the pipeline requires
 isolation only among the sources that Rubin detects, we also flag the pairs: stars with a second HST
 source within $2''$ that is less than 3~mag fainter.
 
+[NOTE TO AGENT: on the left pannel the stellar locus text within the plot should be placed more on the left and same for galaxies]
 \begin{figure*}
     \centering
     \includegraphics[width=\textwidth]{stargal_size_mag}
@@ -631,13 +650,17 @@ Near-infrared color outliers & $2.9\pm0.2$ & $3.0\pm0.4$ \\
 \end{tabular}
 \end{table}
 
+[NOTE TO AGENT: Why there is not anymore the stargal_nir_colors figure? You talk about it below and it was a usefull figure]
+
 HST shows that the PSF stars contain few galaxies. It classifies less than 1\% of them as galaxies
 and 1.5\% to 2\% as pairs (Table~\ref{tab:stargal}). Both classes are on average 2\% to 5\%
 larger than the PSF model. Together, they account for $26\pm2\%$ of the training stars above the
 stellar band, and for $38\pm4\%$ of the reserved ones. The rest of the tail is not identified. The
 near-infrared color cut of DES flags more objects, but mostly not galaxies. HST classifies 93\% of
 these color outliers as stars, and 60\% of the outliers are X-ray sources. They are mostly active galactic
-nuclei, which are point sources.
+nuclei, which are point sources. [NOTE TO AGENT: AGN are galaxy no ? just say they are AGN, so don't say they are not 
+galaxy but AGN that are acting mostly as point source or something like that ? Also DES observed that from the top of my head? Go check it and put one sensence on this.]
+
 
 Galaxies and pairs matter because they shift the mean size. In the HST footprint, the mean ratio of all the
 stars exceeds that of the single stars by $7\times10^{-4}$ for the training stars and by
@@ -645,8 +668,10 @@ $1.2\times10^{-3}$ for the reserved stars. This is comparable to the DES Year~3 
 of 0.1\% on the mean size residual. The training stars have passed the outlier rejection of
 the fit, and the reserved stars have not. Yet both hold the same fractions of galaxies and pairs
 within the uncertainties. The rejection therefore removes little of the contamination.
+[NOTE TO AGENT: it is super hard to read. Just say there is contamination and looks to count for 0.1\% in dT/T 
+and we will see that more clearly in the flux dependancy of the PSF.]
 
-\subsection{Test of the outlier rejection}\label{sec:stargal_outliers}
+\subsection{Test of the outlier rejection}\label{sec:stargal_outliers} [NOTE TO AGENT: remove this section, this is super hard to read, and this is usefull for me for DR1, but I think the previous section is enough]
 
 Could another rejection rule remove the oversized objects, and how many stars does the rejection
 cost? With the $\chi^2$ rule of Section~\ref{sec:piff_fit}, the fraction of stars lost in the fit
@@ -751,18 +776,17 @@ skewed toward large values: over this SNR range, 2.9\% of the stars lie more tha
 median of their bin, against 0.4\% below. When we reject the stars beyond $3\sigma$ on either side
 (red curve), the mean residual goes to zero. The curve then stays within the 0.1\% goal above SNR 150.
 
-The COSMOS field gives the same answer with the stellar band of Section~\ref{sec:stargal} itself.
-Rejecting the $r$-band measurements outside the stellar band lowers the mean residual over the same SNR
-range from $(+0.53\pm0.07)\times10^{-3}$ to $(-0.27\pm0.03)\times10^{-3}$.
-
-The rejection does not remove the decrease of the residual toward low SNR. The rejection also acts on
-the statistic only: the oversized objects were still used to fit the PSF model, and their effect on the
-model itself can only be measured with a new fit without them.
+[NOTE TO AGENT: I removed text here. The remaining flux dependancy is likely background. If you go on slack on sciunit-psf, there is thread 
+from Eli Rykoff explaining the background issue, can we try to reporduce his analysis and put a quick small short section on this after the
+residuals on the sky for single visits].
 
 The next section turns to another property of the stars that the PSF model does not take into
 account: their color.
 
 \subsection{Chromaticity of the PSF}\label{sec:chromaticity}
+[NOTE TO AGENT: this section start well and then this is too long. Oh my god, all the number comapraison are so boring to read. Go straight to the point. 
+On the chromatic correction say directly this is inspired by DES y6. Don't forget, is it usefull information for the reader? This is mostly a section on 
+yes I know the PSF is chromatic, yes we can measure it, and yes there is a plan.]
 
 The PSF model of DP2 is achromatic: the same model serves all the stars of a CCD, whatever their
 color. It describes a star with the average spectral energy distribution (SED) of the PSF stars, and
@@ -774,7 +798,7 @@ wavelength \REF, so within a band a red star has a smaller PSF than a blue one. 
 and $y$ bands, red photons are absorbed deeper in the silicon, which changes the contribution of the
 CCD to the PSF size \REF. Third, differential chromatic refraction (DCR) spreads the light of a star
 along the vertical, by an amount that depends on its SED. This elongation grows as $\tan^2 z$ \REF,
-where $z$ is the zenith distance of the visit and not the $z$ band.
+where $z$ is the zenith distance of the visit. [NOTE TO AGENT: I think the main effect is DCR no? worst mentioning, I wont mention the z and y band deeper absorbtion and on the first effect you metioned this is kolmogorov turbulence right?]
 
 We measure these effects with the reserved stars of all DP2 visits outside crowded fields (the cut
 of Section~\ref{sec:fov}). The color of a star is its $g-i$ color from the Forward Global
@@ -836,6 +860,7 @@ This color dependence is the same over a CCD, and it is fit independently for ea
 visit. The reserved stars are the same in the two fits. Only 64\% of the PSF stars have a measured
 color; the others are given the mean color of the PSF stars of their CCD.
 
+[NOTE TO AGENT: I don't like the bottom plots, remove it.]
 \begin{figure*}
     \centering
     \includegraphics[width=\textwidth]{chroma_correction_g}
@@ -902,8 +927,7 @@ of the sky. To see whether the residuals also depend on what is observed, we now
 in sky coordinates. The orientation of the camera on the sky changes from visit to visit, so
 ellipticities measured along the pixel axes cannot be averaged at a fixed sky position. We
 therefore use second moments measured along the right-ascension and declination
-axes, for the stars and for the model. The size residual $\delta T/T$ does not depend on this
-choice. We use the reserved stars only and, unlike in Section~\ref{sec:fov}, we keep the crowded
+axes, for the stars and for the model. We use the reserved stars only and, unlike in Section~\ref{sec:fov}, we keep the crowded
 fields. Figures~\ref{fig:skysv_3panel_ugr} and~\ref{fig:skysv_3panel_izy} show the maps for each
 band.
 
@@ -980,7 +1004,7 @@ This bias is the reason for the crowded-field cut of Section~\ref{sec:fov}. The 
 the regions it removes contain at least 66\% of the reserved stars in every band. They carry,
 however, a size bias of several $10^{-3}$, comparable to the strongest structures of the
 focal-plane maps, which would bias those averages. We now turn from the mean residuals to
-their spatial correlations.
+their spatial correlations. [NOTE TO AGENT: Do you think people care about crowded field for cosmology ? Just remove the section and make a smooth transition with the analysis I asked on background.]
 
 \subsection{Correlations of the residuals: training and reserved stars}\label{sec:rhosv}
 
@@ -1002,7 +1026,7 @@ We compute these correlations separately for pairs of training stars and for pai
 stars, since only the former enter the PSF fit. We combine the $r$, $i$, and $z$ bands and
 count only pairs of stars from the same visit. We apply the crowded-field cut of
 Section~\ref{sec:fov}, here with $|b|>25^\circ$. We also computed, but do not show, the
-correlation of mixed pairs of one training and one reserved star.
+correlation of mixed pairs of one training and one reserved star. [NOTE TO AGENT: what do you think of this sentence? is it a usefull sentence for the reader ? they don't need this information]
 
 \begin{figure*}
     \centering
@@ -1027,7 +1051,8 @@ pairs, it is much smaller there and becomes negative between about 0.5 and
 4~arcmin, with a minimum of about $-1.6\times10^{-5}$. The size correlation follows the same
 ordering, reserved above training, but it is noisier and stays positive at all separations.
 
-The negative correlation of the training residuals is not the sign of a pathological fit: it
+The negative correlation of the training residuals is not the sign of a pathological fit [NOTE TO AGENT: Are you killing? this is the sign of overfitting, and this is explain in appendix A. 
+up to here it was reading well but after that, oh my god please go straight to the point.]: it
 is expected for any least-squares fit (Appendix~\ref{app:overtraining}). The fitted model
 depends on the training stars, so the residuals of two nearby training stars are
 anti-correlated through the model. We call this contribution the fit term. The residuals of two
@@ -1059,6 +1084,9 @@ residuals and their correlations, and we ask what changes. For each star, we com
 through the residuals $\delta T/T$, $\delta e_1$, and $\delta e_2$ of Section~\ref{sec:moments}.
 
 \subsection{Residuals on the sky}\label{sec:skycoadd_sky}
+
+[NOTE TO AGENT: oh my god, all the number comparaison in text are so borring to follow. The main thing is there is a flip of sign in the coadd. I think the sign 
+flip can be explain with the background problem, Eli Rykoff on slack in the sciunit-psf channel talked about that. Explain this but be consise. ]
 
 \begin{figure*}
         \centering
@@ -1116,6 +1144,8 @@ pointings, show more structure on the scale of the field. One example is the $i$
 right ascension $5^\circ$ and declination $-47^\circ$.
 
 \subsection{Correlations of the coadd residuals}\label{sec:rhocoadd}
+
+[NOTE TO AGENT: this is where I stopped reading. Given all previous comments, I think you get the vibe.]
 
 We now compute, on the coadds, the two correlation functions of Section~\ref{sec:rhosv}: that of
 the ellipticity residuals and that of the size residuals. The reserved stars are the same in every
