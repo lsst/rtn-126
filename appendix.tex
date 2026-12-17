@@ -1,98 +1,70 @@
 \section{Correlation of fit residuals: training versus validation}\label{app:overtraining}
 
-This appendix shows that a least-squares fit correlates the residuals of the data it uses, and that
-data kept out of the fit carry the opposite correlation. The data used in the fit form the training
-set and the others the validation set; in this paper they are the training stars and the reserved
-stars. We need this result to read the rho statistics of Sections~\ref{sec:rhosv}
-and~\ref{sec:rhocoadd}, which compare the two sets of stars. Section~\ref{sec:chromaticity} also
-uses it, to read an increase of the scatter of the reserved stars as a sign of overtraining (also
-called overfitting). We derive the result below for a linear model.
+\new{A least-squares fit correlates the residuals of the data it uses, and data kept out of the fit
+carry the opposite correlation. This appendix derives this result for a linear model. The data used
+in the fit form the training set and the others the validation set: in this paper, the training
+stars and the reserved stars. Sections~\ref{sec:rhosv} and~\ref{sec:rhocoadd} use the result to
+read the correlations of the residuals of the two sets of stars.}
 
 \subsection{Notation}
 
-Let $\mathbf{Y}=(y_1,\dots,y_N)^{\mathsf T}$ be a set of $N$ data. We describe them with a model
-that is linear in its parameters $\boldsymbol{\theta}$. For a datum measured at position
-$\mathbf{x}$, the model value is
+\new{Let $\mathbf{Y}=(y_1,\dots,y_N)^{\mathsf T}$ be a set of $N$ data, described by a model that
+is linear in its parameters $\boldsymbol{\theta}$. The response of datum $i$ to each parameter is the vector
+$\boldsymbol{\alpha}_i$, which varies smoothly with the position of the datum. These vectors are
+the rows of the design matrix $\mathbf{A}$. We assume that the model describes the
+data, that is, the data are on average equal to the model:}
 \begin{equation}
-    E[y(\mathbf{x})] = \boldsymbol{\alpha}(\mathbf{x})^{\mathsf T}\boldsymbol{\theta},
-    \label{eq:app_alpha}
-\end{equation}
-where the vector $\boldsymbol{\alpha}(\mathbf{x})$ gives the response of the datum to each
-parameter. Datum $i$ is measured at position $\mathbf{x}_i$, and we write
-$\boldsymbol{\alpha}_i \equiv \boldsymbol{\alpha}(\mathbf{x}_i)$ for its response vector. We collect
-these vectors as the rows of the design matrix $\mathbf{A}$, which gives the model of all the data
-at once:
-\begin{equation}
+    E[y_i] = \boldsymbol{\alpha}_i^{\mathsf T}\boldsymbol{\theta},
+    \qquad
     E[\mathbf{Y}] = \mathbf{A}\,\boldsymbol{\theta}.
     \label{eq:app_model}
 \end{equation}
-In other words, we assume that ``the model describes the data'': on average, the data are equal to
-the model. The data scatter around the model with a covariance matrix
-$\mathbf{C}=\mathrm{Cov}(\mathbf{Y},\mathbf{Y}^{\mathsf T})$, and we write
-$\mathbf{W}=\mathbf{C}^{-1}$ for its inverse. The least-squares estimator of the parameters is the
-value that brings the model closest to the data, each datum being weighted by $\mathbf{W}$:
+\new{The data scatter around the model with a covariance matrix $\mathbf{C}$, whose inverse is the
+weight matrix $\mathbf{W}$. The least-squares estimator $\hat{\boldsymbol{\theta}}$ of the
+parameters is the value that brings the model closest to the data, each datum being weighted by
+$\mathbf{W}$. It is a linear combination of the data, so the noise of the data propagates to it. We
+write $\mathbf{C}_\theta$ for its covariance matrix, which is symmetric and positive definite:}
 \begin{equation}
-    \hat{\boldsymbol{\theta}} =
-        \left(\mathbf{A}^{\mathsf T}\mathbf{W}\mathbf{A}\right)^{-1}
-        \mathbf{A}^{\mathsf T}\mathbf{W}\,\mathbf{Y},
+    \hat{\boldsymbol{\theta}} = \mathbf{C}_\theta\,\mathbf{A}^{\mathsf T}\mathbf{W}\,\mathbf{Y},
+    \qquad
+    \mathbf{C}_\theta = \left(\mathbf{A}^{\mathsf T}\mathbf{W}\mathbf{A}\right)^{-1}.
     \label{eq:app_lsq}
 \end{equation}
-which is a linear combination of the data. The noise of the data therefore propagates to the
-fitted parameters, and the covariance matrix of the estimator measures this propagated noise. It
-is the expected product of the parameter errors, that is, of the differences between the fitted
-and the true parameters:
+\new{The residual of a datum is its difference with the fitted model:}
 \begin{equation}
-    \mathbf{C}_\theta =
-        E\!\left[(\hat{\boldsymbol{\theta}}-\boldsymbol{\theta})
-                 (\hat{\boldsymbol{\theta}}-\boldsymbol{\theta})^{\mathsf T}\right]
-        = \left(\mathbf{A}^{\mathsf T}\mathbf{W}\mathbf{A}\right)^{-1}.
-    \label{eq:app_ctheta}
+    r_i = y_i - \boldsymbol{\alpha}_i^{\mathsf T}\hat{\boldsymbol{\theta}}.
+    \label{eq:app_res}
 \end{equation}
-The estimator can therefore be rewritten as
-$\hat{\boldsymbol{\theta}} = \mathbf{C}_\theta\,\mathbf{A}^{\mathsf T}\mathbf{W}\,\mathbf{Y}$.
-The residual of datum $i$ with respect to the fitted model is
-$r_i = y_i - \boldsymbol{\alpha}_i^{\mathsf T}\hat{\boldsymbol{\theta}}$.
 
-For the PSF fits of this paper, $\boldsymbol{\theta}$ stands for the PSF parameters of one CCD,
-that is, the coefficients of the polynomial interpolation
-(Section~\ref{sec:piff_single_visit}). The fit is linear in these parameters once it is linearized
-around its solution. The data $y_i$ are the measurements of star $i$, and $\boldsymbol{\alpha}_i$
-is their response to the PSF parameters. This response depends on the position of the star through
-the interpolation basis, and it varies smoothly with position. The second-moment residuals
-$\delta T/T$, $\delta e_1$, and $\delta e_2$ are, to first order, linear in the star residuals,
-so they inherit the correlation properties derived below.
+\new{For the PSF fits of this paper, the parameters are the coefficients of the polynomial
+interpolation of one CCD (Section~\ref{sec:piff_single_visit}), and the data are the measurements
+of its stars. The second-moment residuals are, to first order, linear in the residuals of the
+stars, so they inherit the correlations derived below.}
 
 \subsection{Correlations of the residuals}
 
-We are interested in the correlations of the residuals, or of the model. Each residual contains
-the estimator, which is itself built from the data. We therefore first need the covariance between
-the estimator and the data. With the rewritten form of the estimator, it reads
+\new{Each residual contains the estimator, which is itself built from the data. We therefore first
+need the covariance between the estimator and the data. It follows from
+Equation~\eqref{eq:app_lsq}, because $\mathbf{W}$ is the inverse of $\mathbf{C}$:}
 \begin{equation}
     \mathrm{Cov}(\hat{\boldsymbol{\theta}},\mathbf{Y}^{\mathsf T})
-        = \mathbf{C}_\theta\,\mathbf{A}^{\mathsf T}\mathbf{W}\,
-          \mathrm{Cov}(\mathbf{Y},\mathbf{Y}^{\mathsf T})
+        = \mathbf{C}_\theta\,\mathbf{A}^{\mathsf T}\mathbf{W}\,\mathbf{C}
         = \mathbf{C}_\theta\,\mathbf{A}^{\mathsf T},
-\end{equation}
-since $\mathbf{W}$ is the inverse of $\mathrm{Cov}(\mathbf{Y},\mathbf{Y}^{\mathsf T})$. Each
-column of this result is the covariance of the estimator with one datum. The rows of the design
-matrix are the response vectors, so the columns of its transpose are these same vectors. For a
-datum $y_i$ that entered the fit, we thus have
-\begin{equation}
+    \qquad\text{so that}\qquad
     \mathrm{Cov}(\hat{\boldsymbol{\theta}},y_i) = \mathbf{C}_\theta\,\boldsymbol{\alpha}_i .
     \label{eq:app_covthetay}
 \end{equation}
-In words, the fitted parameters follow the noise of each datum used in the fit, in proportion to
-the response of that datum. This link between the estimator and the data is what distinguishes the
-two cases that we now treat.
+\new{In words, the fitted parameters follow the noise of each datum used in the fit, in proportion
+to the response of that datum. A datum kept out of the fit has no such link with the estimator,
+which is what distinguishes the two cases below.}
 
-\textit{Data that entered the fit (training).} Consider the fit residuals at two distinct points
-$\mathbf{x}_i$ and $\mathbf{x}_j$, both used in the fit. Their covariance expands into four terms:
-the covariance of the two data, two cross terms between one datum and the estimator, and the
-covariance of the two model values. We have
+\new{\textit{Data used in the fit (training).} Consider the residuals of two distinct data $i$ and
+$j$, both used in the fit. Their covariance expands into four terms: the covariance of the two
+data, two cross terms between one datum and the estimator, and the covariance of the two model
+values. We have}
 \begin{equation}
     \begin{aligned}
-    \mathrm{Cov}\!\left(y_i-\boldsymbol{\alpha}_i^{\mathsf T}\hat{\boldsymbol{\theta}},\,
-                        y_j-\boldsymbol{\alpha}_j^{\mathsf T}\hat{\boldsymbol{\theta}}\right)
+    \mathrm{Cov}(r_i,r_j)
     &= \mathrm{Cov}(y_i,y_j)
        - \boldsymbol{\alpha}_i^{\mathsf T}\mathrm{Cov}(\hat{\boldsymbol{\theta}},y_j)
        - \boldsymbol{\alpha}_j^{\mathsf T}\mathrm{Cov}(\hat{\boldsymbol{\theta}},y_i)
@@ -106,68 +78,76 @@ covariance of the two model values. We have
     \end{aligned}
     \label{eq:app_cov_in}
 \end{equation}
-The second line replaces the two cross terms using Equation~\eqref{eq:app_covthetay}. The three
-terms that contain $\mathbf{C}_\theta$ are then equal in size, because this matrix is symmetric.
-One cross term cancels the last term, and the other remains, with a minus sign.
+\new{The second line uses Equation~\eqref{eq:app_covthetay}, and one cross term then cancels the
+last term because $\mathbf{C}_\theta$ is symmetric. Two terms are left. The first is the covariance
+of the data themselves, which vanishes for independent data. The second comes from the fit, and we call it the fit term. For training data, it
+is subtracted. Two nearby data have almost the same response. Since $\mathbf{C}_\theta$ is positive
+definite, the fit term is then positive, and the residuals of two nearby training data are
+anti-correlated.}
 
-Two terms are left. The first is the covariance of the data themselves; if the data are
-uncorrelated, it vanishes. The second comes from the fit, and we call it the fit term. To find its
-sign, we can look at ``small separations''. Two nearby data have almost the same response, that
-is, $\boldsymbol{\alpha}_j \to \boldsymbol{\alpha}_i$. The covariance then tends to
-$-\boldsymbol{\alpha}_i^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_i$, which is negative
-because $\mathbf{C}_\theta$ is positive definite. The residuals of two nearby training data are
-thus anti-correlated.
-
-The limit is negative, but the value at zero separation, which is the variance of $r_i$, is
-obviously positive. The correlation function of the residuals is therefore discontinuous at zero,
-because the correlation function of the data is itself discontinuous at zero for independent data.
-
-\textit{Data that did not enter the fit (validation).} We now look at the residuals of two data
-that did not enter the fit, as is the case for the reserved stars. The estimator was computed
-without these data, so $\mathrm{Cov}(\hat{\boldsymbol{\theta}},y_i) = 0$. The two cross terms of
-Equation~\eqref{eq:app_cov_in} vanish, and only the first and the last terms of its first line
-remain:
+\new{\textit{Data kept out of the fit (validation).} We now take two data that did not enter the
+fit, as is the case for the reserved stars. The estimator was computed without them, so its
+covariance with each of them is zero. The two cross terms of Equation~\eqref{eq:app_cov_in} vanish,
+and only the first and the last terms of its first line remain:}
 \begin{equation}
-    \mathrm{Cov}\!\left(y_i-\boldsymbol{\alpha}_i^{\mathsf T}\hat{\boldsymbol{\theta}},\,
-                        y_j-\boldsymbol{\alpha}_j^{\mathsf T}\hat{\boldsymbol{\theta}}\right)
+    \mathrm{Cov}(r_i,r_j)
     = \mathrm{Cov}(y_i,y_j)
-      + \boldsymbol{\alpha}_i^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_j ,
+      + \boldsymbol{\alpha}_i^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_j .
     \label{eq:app_cov_out}
 \end{equation}
-where the fit term now enters with a plus sign. The two residuals share the error of the fitted
-model, and nothing compensates for it. If the input data are independent
-($\mathrm{Cov}(y_i,y_j)=0$ for $i\neq j$), the two correlation functions, inside and outside the
-fit, are exactly opposite to each other.
+\new{The fit term now enters with a plus sign: the two residuals share the error of the fitted
+model, and nothing compensates for it. Seen as functions of the separation between the two data,
+the correlations inside and outside the fit are exactly opposite when the data are independent.}
 
-An essential assumption of this derivation is that ``the model describes the data''
-(Equation~\ref{eq:app_model}). If this is not the case, other correlations add to the correlations
-of the residuals, and their sign is not known a priori. These unknown correlations can still be
-measured. The fit term has opposite signs inside and outside the fit, so it cancels in the average
-of the two correlation functions, and this average gives the unknown correlations.
+\new{The derivation rests on one assumption: the model describes the data
+(Equation~\eqref{eq:app_model}). If it does not, other correlations add to those of the residuals,
+inside and outside the fit alike, and their sign is not known in advance. They can still be
+measured: the fit term cancels in the average of the training and validation correlation functions,
+which leaves the correlations that the model does not describe.}
 
-The same algebra applies to a pair made of one datum inside the fit ($i$) and one datum outside it
-($j$), taken to be uncorrelated. Since $\mathrm{Cov}(\hat{\boldsymbol{\theta}},y_j)=0$, one of the
-two cross terms vanishes. The other,
-$-\boldsymbol{\alpha}_j^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_i$, cancels the last term,
-$+\boldsymbol{\alpha}_i^{\mathsf T}\mathbf{C}_\theta\boldsymbol{\alpha}_j$. The cross-correlation
-is thus expected to vanish when the model describes the data. Likewise, two stars on different
-CCDs are fit with independent parameter sets, so no fit term arises for such pairs.
+\subsection{Consequence for overfitting}
 
-\subsection{Consequence for overtraining}
+\new{The negative correlation of the residuals of nearby training data is overfitting made visible:
+the fit follows the noise of the data it uses. It exists in any fit. Its amplitude is the fit term,
+which is set by the covariance of the parameters. It is small when the fit is well constrained, and
+larger when it is not.}
 
-The fit term is present for any linear fit. It is small when the fit is well constrained (small
-$\mathbf{C}_\theta$) and larger when it is poorly constrained, but it never vanishes. A model that
-correctly describes the data therefore gives a negative small-scale correlation of the training
-residuals, and a positive one of the same amplitude for the validation residuals. This pattern is
-the expected behavior, and not a signature of a model with too many degrees of freedom.
+\new{For the reserved stars, the plus sign of the fit term is not an overestimate of the errors
+of the model. The model was fit without them, and the fit term is then the covariance of its errors
+at the positions of the two stars. What the model does not describe adds to the training and
+reserved correlations alike, so their average isolates it. Half their difference gives the fit
+term.}
 
-The same algebra holds for a single datum ($i=j$), where it gives the variance of a residual. The
-fit term is then subtracted from the variance of a training datum and added to that of a reserved
-datum. A less constrained fit thus lowers the scatter of the training residuals and raises that of
-the reserved residuals, which is the signature used in Section~\ref{sec:chromaticity}.
+\section{Settings of the single-visit PSF model}\label{app:piff_config}
 
-The practical consequence is simple to state. The fit shifts the correlations of the training stars
-down and those of the reserved stars up, by the same amount. Since the two differ whatever the fit,
-their difference provides no natural threshold for defining overtraining. What the model fails to
-describe is read from the average of the two correlation functions, in which the effect of the fit
-cancels.
+\new{Table~\ref{tab:piff_config} lists the settings of the Piff model of DP2 described in
+Section~\ref{sec:piff_single_visit}.}
+
+\begin{table}[ht]
+\centering
+\caption{\small Settings of the DP2 single-visit PSF model fit with Piff.}
+\label{tab:piff_config}
+\begin{tabular}{ll}
+\hline
+Parameter & Value \\
+\hline
+Coordinates & pixel $(x,y)$ \\
+Model & \texttt{PixelGrid}, $25\times25$ points \\
+Grid spacing & 1 CCD pixel (no oversampling) \\
+Kernel & Lanczos, \new{order 11} \\
+Fit of the centroid & no (input positions held fixed) \\
+Interpolation & \texttt{BasisPolynomial}, no color term \\
+Polynomial order $\ell$ & 4; 2 in the $u$ band \\
+\new{Minimum number of stars} & \new{15 per CCD; 6 in the $u$ band} \\
+\new{Isolation} & \new{no other star of the catalog within $2''$} \\
+SNR of the PSF stars & 50 to 1000 \\
+Stamp size & $27\times27$ pixels \\
+\new{Reserved stars} & \new{10\% of the isolated stars, per band} \\
+\new{Stars in the fit, per CCD} & \new{at most 300, drawn among those not reserved} \\
+Pixel weights & \new{one per stamp: inverse variance without signal} \\
+\new{Maximum SNR in the fit} & \new{200 (weights scaled down above)} \\
+Outlier rejection & $\chi^2$, $4\sigma$, at most 5\% per iteration \\
+Maximum number of iterations & 15 \\
+\hline
+\end{tabular}
+\end{table}
